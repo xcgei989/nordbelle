@@ -174,9 +174,11 @@
           <span id="destNote">Prices for Germany · change country above</span>
         </div>
         <div class="grid list-cards" id="cards"></div>
+        <!-- 这两句的文案由 renderGrid() 按「类目本身没货 / 被筛选筛空」分别写入，
+             所以不能挂 data-i18n，否则 applyCopy() 会把它们统一刷回同一句 -->
         <div class="empty" id="empty" hidden>
-          <b data-i18n="emptyT">Nothing here yet</b>
-          <span data-i18n="emptyS">Try another product type or clear the brand filter.</span>
+          <b>Nothing here yet</b>
+          <span>Try another product type or clear the brand filter.</span>
         </div>
       </section>
     </div>
@@ -214,6 +216,10 @@ var DICT = { en:{
   tierLuxury:"Luxury", tierPremium:"Premium", tierSport:"Sport", tierOther:"Other",
   items:"items", brandsN:"brands",
   emptyT:"Nothing here yet", emptyS:"Pick another product type or clear the brand filter.",
+  soonT:"This range lands soon",
+  soonS:"Nothing is live here yet. The first drop will show up in this spot.",
+  soonSub:"First drop coming soon.",
+  filteredSub:"No matches for the filters you picked.",
   footNote:"Presentation site · no online payment"
 }};
 
@@ -477,6 +483,15 @@ function inPriceBand(p){
   return v > 500;
 }
 
+/* 这个类目本身有没有货——跟筛选无关。
+   判断必须绕开 state.brands / 价格带，否则「筛空了」会被误判成「还没上货」 */
+function isScopeEmpty(){
+  var slugs = scopeSlugs(state.cat);
+  return !CATALOG.products.some(function(p){
+    return !slugs || slugs.indexOf(p.cat) >= 0;
+  });
+}
+
 function visibleProducts(){
   var slugs = scopeSlugs(state.cat);
   var out = CATALOG.products.filter(function(p){
@@ -528,7 +543,22 @@ function renderGrid(){
   box.innerHTML = "";
   items.forEach(function(p){ box.appendChild(card(p)); });
 
-  document.getElementById("empty").hidden = items.length > 0;
+  /* 空态有两种，不能共用一句话：
+     - 类目本身一件都没有（scopeEmpty）→ 说「即将上架」；
+     - 类目有货但被品牌/价格筛掉了 → 才说「换个类目或清掉筛选」。
+     原来不分情况，首页的「Coming soon」类目点进来会被告知「清掉筛选」，
+     可这里根本没有筛选可清，是句废话。 */
+  var scopeEmpty = isScopeEmpty();
+  var emp = document.getElementById("empty");
+  emp.hidden = items.length > 0;
+  if (!items.length) {
+    emp.querySelector("b").textContent = scopeEmpty
+      ? t("soonT", "This range lands soon")
+      : t("emptyT", "Nothing here yet");
+    emp.querySelector("span").textContent = scopeEmpty
+      ? t("soonS", "Nothing is live here yet. The first drop will show up in this spot.")
+      : t("emptyS", "Try another product type or clear the brand filter.");
+  }
 
   var head = document.getElementById("listTitle");
   var sub = document.getElementById("listSub");
@@ -550,8 +580,14 @@ function renderGrid(){
        brandsForScope() 给的是筛选前类目下的品牌数，不能直接用 */
     var seen = {}, nb = 0;
     items.forEach(function(p){ if (!seen[p.brand]) { seen[p.brand] = 1; nb++; } });
-    sub.textContent = plural(items.length, "item", "items") + " from " +
-      plural(nb, "brand", "brands") + ". Prices include shipping and duties.";
+    /* 「0 items from 0 brands. Prices include shipping and duties.」——
+       没货的类目还谈「含运费和关税」是空话，直接说没货 */
+    sub.textContent = scopeEmpty
+      ? t("soonSub", "First drop coming soon.")
+      : (!items.length
+        ? t("filteredSub", "No matches for the filters you picked.")
+        : plural(items.length, "item", "items") + " from " +
+          plural(nb, "brand", "brands") + ". Prices include shipping and duties.");
   }
 
   document.getElementById("countNote").innerHTML =

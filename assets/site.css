@@ -241,6 +241,18 @@ footer .about{max-width:34ch; line-height:1.7; margin:12px 0 0; font-size:12.5px
 .ptile .kids{font-size:12px; color:var(--muted); line-height:1.7; margin:8px 0 0}
 .ptile .n{font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
   margin-top:14px; font-variant-numeric:tabular-nums}
+/* 还没上货的类目：整块压低一档，数字位换成「Coming soon」。
+   「Coming soon」不能走 .n 的 uppercase + .12em 字距，那会变成
+   「C O M I N G   S O O N」，在大写字母上拉字距是标签写法，不是句子。 */
+.ptile.soon .t{color:var(--ink-2)}
+.ptile.soon .n{text-transform:none; letter-spacing:0; font-size:11px}
+.ptile.soon:hover{border-color:var(--line); transform:none}
+/* 全站还没有商品时的占位瓷片。虚线边框 + 居中 + 不浮起——它不是一个入口，
+   长得越像正常瓷片，越有人去点。 */
+.ptile.empty{justify-content:center; align-items:center; text-align:center;
+  border-style:dashed; background:transparent}
+.ptile.empty:hover{border-color:var(--line); transform:none}
+.ptile.empty .t{font-size:17px; color:var(--muted)}
 
 /* 首页 hero 右侧：四个类目入口，替代一张品类不符的大图 */
 .hero-tiles{display:grid; grid-template-columns:1fr 1fr; gap:14px}

@@ -288,6 +288,17 @@ function renderNav(){
   });
 }
 
+/* 六个格子全留着，空类目写「Coming soon」而不是「0 items」。
+   试过只画有货的：只剩一个类目时，一块 928×172 的大框里放四个字，
+   比排六个空格子更难看，而且整排骨架会塌。
+   「0 items」是「这个品类没货」，「Coming soon」是「这个品类即将有」——
+   对访客是两件事，后者才是店铺该说的话。 */
+function catCount(top){
+  return top.n
+    ? plural(top.n, t("items","items").replace(/s$/,""), t("items","items"))
+    : t("soon", "Coming soon");
+}
+
 function renderHeroTiles(){
   var box = document.getElementById("heroTiles");
   box.innerHTML = "";
@@ -295,7 +306,7 @@ function renderHeroTiles(){
     var a = el("a");
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
     a.appendChild(el("b", null, catName(top)));
-    a.appendChild(el("small", null, plural(top.n, t("items","items").replace(/s$/,""), t("items","items"))));
+    a.appendChild(el("small", null, catCount(top)));
     box.appendChild(a);
   });
 }
@@ -303,15 +314,29 @@ function renderHeroTiles(){
 function renderCatGrid(){
   var box = document.getElementById("catGrid");
   box.innerHTML = "";
+  var n = CATALOG.tree.length;
+  /* 列数跟着实际类目数走（最多 3 列）。写死 3 列时，只剩一个类目也会
+     占 1/3 宽、右边空 2/3。 */
+  box.style.gridTemplateColumns = "repeat(" + Math.min(3, Math.max(1, n)) + ",1fr)";
   CATALOG.tree.forEach(function(top){
-    var a = el("a", "ptile");
+    var a = el("a", "ptile" + (top.n ? "" : " soon"));
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
     a.appendChild(el("p", "t", catName(top)));
     var kids = top.children.map(function(c){ return catName(c); }).join(" · ");
     a.appendChild(el("p", "kids", kids));
-    a.appendChild(el("div", "n", plural(top.n, t("items","items").replace(/s$/,""), t("items","items"))));
+    a.appendChild(el("div", "n", catCount(top)));
     box.appendChild(a);
   });
+  /* 连类目都没配时才是真空——这时候宁可什么都不画，也不要甩一句英文报错 */
+  if (!n) {
+    var e = el("div", "ptile empty");
+    e.appendChild(el("p", "t", t("emptyT", "Catalogue is empty")));
+    e.appendChild(el("p", "kids", t("catEmpty", "First drop lands here once products go live.")));
+    box.appendChild(e);
+  }
+  /* 副标题原来写死「Six ranges」——只剩一个类目时这句话就在骗人。 */
+  var sub = document.querySelector('[data-i18n="catSub"]');
+  if (sub) sub.textContent = t("catSub2", "Inside each one, filter by label.");
 }
 
 /* 首页展示 8 件：按「一级类目」轮流取。
