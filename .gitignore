@@ -1,0 +1,6 @@
+# 工作台产物里不会有这些，但 Windows 上跑久了会冒出来
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.log

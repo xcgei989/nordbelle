@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Nord — Selected labels, shipped to Europe</title>
+<meta name="description" content="A trade catalogue of apparel, bags and shoes sourced directly. Prices include shipping and duties to 32 European destinations, calculated per country.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atelier Nord — Selected labels, shipped to Europe">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<!-- ============ top bar ============ -->
+<div class="topbar">
+  <div class="wrap">
+    <p data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</p>
+    <div class="right">
+      <span class="dest">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+        <select id="destSel" aria-label="Deliver to"></select>
+      </span>
+      <!-- 币种不设手选：它由目的国唯一决定（US→USD、GB→GBP、其余→EUR）。
+           给个切换器就等于允许客户看到错币种，而这正是要避免的事。 -->
+    </div>
+  </div>
+</div>
+
+<!-- ============ header ============ -->
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">Atelier Nord<span data-i18n="brandSub">Selected Labels</span></a>
+    <nav class="nav" id="mainNav" aria-label="Main"></nav>
+    <div class="head-tools">
+      <button class="icon-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <a class="icon-btn wa" id="waHead" href="#" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <button class="icon-btn menu-btn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ hero ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="eyebrow" data-i18n="heroEyebrow">Trade catalogue · 2026</p>
+        <h1 data-i18n="heroH1">Selected pieces,<br><em>sourced directly</em>.</h1>
+        <p class="lede" data-i18n="heroLede">A small, deliberately edited catalogue for our trade partners. Every price already includes shipping and import duties to your country — what you see is what lands at the door.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="category.html">
+            <span data-i18n="ctaBrowse">Browse the catalogue</span>
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-line" href="#newin" data-i18n="ctaNew">See what's new</a>
+        </div>
+      </div>
+      <!-- 没有品类实拍图，用类目入口代替一张错配的大图 -->
+      <div class="hero-tiles" id="heroTiles"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ categories ============ -->
+<section class="sec" id="cats">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="catH2">Shop by product type</h2>
+        <p data-i18n="catSub">Six ranges. Inside each one, filter by label.</p>
+      </div>
+      <a href="category.html" data-i18n="catAll">All categories</a>
+    </div>
+    <div class="cats" id="catGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+  </div>
+</section>
+
+<!-- ============ new in ============ -->
+<section class="sec" id="newin" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="newH2">New in</h2>
+        <p data-i18n="newSub">Updated weekly · prices shown for your delivery country</p>
+      </div>
+      <a href="category.html?sort=new" data-i18n="newAll">View all</a>
+    </div>
+    <div class="list-cards" id="newCards"></div>
+  </div>
+</section>
+
+<!-- ============ values ============ -->
+<section class="values">
+  <div class="wrap">
+    <div class="grid">
+      <div class="item">
+        <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+        <b data-i18n="v1t">Shipping included</b>
+        <p data-i18n="v1d">Priced door-to-door for your country and weight band — not a flat rate.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.6C8 19.2 5 15.4 5 11V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <b data-i18n="v2t">Duties prepaid</b>
+        <p data-i18n="v2d">Import VAT and duty are already inside the price we quote you.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        <b data-i18n="v3t">14-day returns</b>
+        <p data-i18n="v3d">Sizing exchanges are handled directly, no restocking fee.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M3 21l1.5-4.5"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9"/></svg>
+        <b data-i18n="v4t">Talk to a person</b>
+        <p data-i18n="v4d">Every order is confirmed on WhatsApp by the same person who packs it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ story ============ -->
+<section class="story">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="eyebrow" data-i18n="storyEyebrow">How we price</p>
+        <h2 data-i18n="storyH2">Sourced in China,<br>priced for Europe.</h2>
+        <p data-i18n="storyP1">We work with a small number of suppliers and ship consolidated. Freight is quoted per destination country and per weight band, so the number on each card is the actual cost of landing that item at your door — including the duty we pay on your behalf.</p>
+        <p data-i18n="storyP2">That is also why the same piece costs less in Lisbon than in Helsinki. We would rather show you the real number than average it out and hide the difference.</p>
+        <div class="kv">
+          <div><span data-i18n="kv1">Destinations</span><b id="kvDest">32</b></div>
+          <div><span data-i18n="kv2">Typical transit</span><b>7–13 days</b></div>
+          <div><span data-i18n="kv3">Hidden fees</span><b>0</b></div>
+        </div>
+      </div>
+      <div class="label-panel" id="storyTiles"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ footer ============ -->
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="brand" style="font-family:var(--serif);letter-spacing:.16em">ATELIER NORD</div>
+        <p class="about" data-i18n="footAbout">A small catalogue of apparel, bags and shoes sourced directly and shipped to Europe. Trade presentation — orders are handled personally.</p>
+      </div>
+      <div>
+        <h4 data-i18n="footShop">Shop</h4>
+        <ul id="footShop"></ul>
+      </div>
+      <div>
+        <h4 data-i18n="footHelp">Help</h4>
+        <ul>
+          <li><a href="#" data-i18n="foot1">Shipping &amp; delivery</a></li>
+          <li><a href="#" data-i18n="foot2">Returns</a></li>
+          <li><a href="#" data-i18n="foot3">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="footLegal">Legal</h4>
+        <ul>
+          <li><a href="#" data-i18n="foot4">Imprint</a></li>
+          <li><a href="#" data-i18n="foot5">Privacy</a></li>
+          <li><a href="#" data-i18n="foot6">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Atelier Nord</span>
+      <span data-i18n="footNote">Presentation site · no online payment</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ mobile bar ============ -->
+<div class="mbar">
+  <a class="btn btn-wa" id="waMobile" href="#">
+    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+    <span data-i18n="ctaWa">Chat on WhatsApp</span>
+  </a>
+</div>
+
+<script>
+/* ============================================================
+   数据层：全部来自 data/catalog.json（export_catalog.py 生成）
+   —— 逐国售价与时效都是 db.compute_price() 的实算结果，不在这里手写
+   ============================================================ */
+var CATALOG = null;
+var RATES = { EUR:1, USD:1.09, GBP:0.85 };
+var WA_NUMBER = "447743059068";
+/* 不要在这里加备货天数：catalog.json 的 eta 已含 dispatch_days，再加一次就是重复计算 */
+var lang = "en", currency = "EUR", dest = "DE";
+var baseline = {};
+
+document.querySelectorAll("[data-i18n]").forEach(function(el){ baseline[el.dataset.i18n] = el.innerHTML; });
+
+/* ============================================================
+   文案：只有英文。德语已按需求取消——留半套 de 词典只会让
+   「某个 key 忘了翻」这类问题重新长回来。
+   ============================================================ */
+var DICT = {
+  en:{
+    topbar:"Prices include shipping &amp; duties · Delivery from 7 days",
+    brandSub:"Selected Labels",
+    heroEyebrow:"Trade catalogue · 2026",
+    heroH1:"Selected pieces,<br><em>sourced directly</em>.",
+    heroLede:"A small, deliberately edited catalogue for our trade partners. Every price already includes shipping and import duties to your country — what you see is what lands at the door.",
+    ctaBrowse:"Browse the catalogue", ctaNew:"See what's new", ctaWa:"Chat on WhatsApp",
+    catH2:"Shop by product type", catSub:"Six ranges. Inside each one, filter by label.",
+    catAll:"All categories",
+    newH2:"New in", newSub:"Updated weekly · prices shown for your delivery country",
+    newAll:"View all",
+    v1t:"Shipping included", v1d:"Priced door-to-door for your country and weight band — not a flat rate.",
+    v2t:"Duties prepaid", v2d:"Import VAT and duty are already inside the price we quote you.",
+    v3t:"14-day returns", v3d:"Sizing exchanges are handled directly, no restocking fee.",
+    v4t:"Talk to a person", v4d:"Every order is confirmed on WhatsApp by the same person who packs it.",
+    storyEyebrow:"How we price", storyH2:"Sourced in China,<br>priced for Europe.",
+    storyP1:"We work with a small number of suppliers and ship consolidated. Freight is quoted per destination country and per weight band, so the number on each card is the actual cost of landing that item at your door — including the duty we pay on your behalf.",
+    storyP2:"That is also why the same piece costs less in Lisbon than in Helsinki. We would rather show you the real number than average it out and hide the difference.",
+    kv1:"Destinations", kv2:"Typical transit", kv3:"Hidden fees",
+    footAbout:"A small catalogue of apparel, bags and shoes sourced directly and shipped to Europe. Trade presentation — orders are handled personally.",
+    footShop:"Shop", footHelp:"Help", footLegal:"Legal",
+    foot1:"Shipping &amp; delivery", foot2:"Returns", foot3:"Contact",
+    foot4:"Imprint", foot5:"Privacy", foot6:"Terms",
+    footNote:"Presentation site · no online payment",
+    navAll:"Shop all", items:"items", labels:"labels",
+    tierLuxury:"Luxury", tierPremium:"Premium", tierSport:"Sport",
+    etaPrefix:"Arrives approx. ", emptyT:"Catalogue is empty",
+    emptyS:"Run export_catalog.py to generate data/catalog.json."
+  }
+};
+
+function t(key, fallback){
+  var d = DICT.en || {};
+  if (d[key] != null) return d[key];
+  if (fallback != null) return fallback;
+  return baseline[key] != null ? baseline[key] : key;
+}
+/* 币种跟着目的国走：美国必须看到美元，英国必须看到英镑。
+   不跟国家绑定的话，客户在美国看到 € 会直接怀疑这站靠不靠谱。 */
+var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
+function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
+function money(eur){
+  var v = eur * RATES[currency];
+  /* 欧元价已经是整数（后端四舍五入取整），再补两位小数反而像没改；
+     美元/英镑是换算过来的，必须带分。 */
+  var dec = currency === "EUR" ? 0 : 2;
+  return new Intl.NumberFormat("en-IE",
+    { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
+}
+function fmtDate(days){
+  var d = new Date(); d.setDate(d.getDate() + days);
+  return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short" }).format(d);
+}
+function el(tag, cls, txt){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+}
+function catName(c){ return c.name[lang] || c.name.en; }
+function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function renderNav(){
+  var nav = document.getElementById("mainNav");
+  nav.innerHTML = "";
+  var all = el("a", null, t("navAll", "Shop all"));
+  all.href = "category.html";
+  nav.appendChild(all);
+  CATALOG.tree.forEach(function(top){
+    var a = el("a", null, catName(top));
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    nav.appendChild(a);
+  });
+}
+
+function renderHeroTiles(){
+  var box = document.getElementById("heroTiles");
+  box.innerHTML = "";
+  CATALOG.tree.slice(0, 4).forEach(function(top){
+    var a = el("a");
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    a.appendChild(el("b", null, catName(top)));
+    a.appendChild(el("small", null, plural(top.n, t("items","items").replace(/s$/,""), t("items","items"))));
+    box.appendChild(a);
+  });
+}
+
+function renderCatGrid(){
+  var box = document.getElementById("catGrid");
+  box.innerHTML = "";
+  CATALOG.tree.forEach(function(top){
+    var a = el("a", "ptile");
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    a.appendChild(el("p", "t", catName(top)));
+    var kids = top.children.map(function(c){ return catName(c); }).join(" · ");
+    a.appendChild(el("p", "kids", kids));
+    a.appendChild(el("div", "n", plural(top.n, t("items","items").replace(/s$/,""), t("items","items"))));
+    box.appendChild(a);
+  });
+}
+
+/* 首页展示 8 件：按「一级类目」轮流取。
+   注意 p.cat 是二级 slug，直接拿它分组会让 Tops 的六个子类各出一件，
+   首页看起来就全是上衣——所以先映射回一级类目。 */
+function pickNewIn(limit){
+  var parentOf = {};
+  CATALOG.tree.forEach(function(top){
+    parentOf[top.slug] = top.slug;
+    top.children.forEach(function(c){ parentOf[c.slug] = top.slug; });
+  });
+
+  var byTop = {}, order = [];
+  CATALOG.products.forEach(function(p){
+    var top = parentOf[p.cat] || p.cat;
+    if (!byTop[top]) { byTop[top] = []; order.push(top); }
+    byTop[top].push(p);
+  });
+
+  var out = [], i = 0;
+  while (out.length < limit) {
+    var added = false;
+    for (var k = 0; k < order.length && out.length < limit; k++) {
+      var arr = byTop[order[k]];
+      if (arr[i]) { out.push(arr[i]); added = true; }
+    }
+    if (!added) break;
+    i++;
+  }
+  return out;
+}
+
+function card(p){
+  var a = el("article", "pcard");
+  var shot = el("a", "shot");
+  shot.href = "product.html?id=" + encodeURIComponent(p.id);
+  var ph = el("div", "ph");
+  if (p.img) {
+    // 有采集来的实拍图就用真图；加载失败再退回字母块，不能出现破图
+    var im = el("img");
+    im.src = p.img;
+    im.alt = p.name[lang] || p.name.en;
+    im.loading = "lazy";
+    ph.className = "ph has-img";
+    im.onerror = function(){
+      ph.className = "ph";
+      im.remove();
+      ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+    };
+    ph.appendChild(im);
+  } else {
+    ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+  }
+  shot.appendChild(ph);
+  a.appendChild(shot);
+
+  var body = el("div", "body");
+  body.appendChild(el("div", "bname", p.brandName || ""));
+  var h3 = el("h3", null, (p.name[lang] || p.name.en));
+  body.appendChild(h3);
+  body.appendChild(el("p", "meta", (p.meta[lang] || p.meta.en || "")));
+  var price = p.price[dest];
+  body.appendChild(el("div", "price", price != null ? money(price) : "—"));
+  var eta = p.eta[dest];
+  if (eta) {
+    body.appendChild(el("p", "eta", t("etaPrefix", "Arrives approx. ") +
+      fmtDate(eta[0]) + " – " + fmtDate(eta[1])));
+  }
+  a.appendChild(body);
+  return a;
+}
+
+function renderNewIn(){
+  var box = document.getElementById("newCards");
+  box.innerHTML = "";
+  var list = pickNewIn(8);
+  if (!list.length) {
+    var e = el("div", "empty");
+    e.appendChild(el("b", null, t("emptyT", "Catalogue is empty")));
+    e.appendChild(document.createTextNode(t("emptyS", "")));
+    box.appendChild(e);
+    return;
+  }
+  list.forEach(function(p){ box.appendChild(card(p)); });
+}
+
+/* 品牌是类目之外的第二个维度：故事区右侧列在售标签，按 tier 分组 */
+function renderLabels(){
+  var box = document.getElementById("storyTiles");
+  box.innerHTML = "";
+  var tiers = [
+    ["luxury",  t("tierLuxury",  "Luxury")],
+    ["premium", t("tierPremium", "Premium")],
+    ["sport",   t("tierSport",   "Sport")]
+  ];
+  tiers.forEach(function(pair){
+    var list = CATALOG.brands.filter(function(b){ return b.tier === pair[0]; });
+    if (!list.length) return;
+    box.appendChild(el("div", "tier", pair[1]));
+    list.slice(0, 6).forEach(function(b){
+      var a = el("a");
+      a.href = "category.html?brand=" + encodeURIComponent(b.slug);
+      a.appendChild(el("span", null, b.name));
+      box.appendChild(a);
+    });
+  });
+}
+
+function renderFootShop(){
+  var ul = document.getElementById("footShop");
+  ul.innerHTML = "";
+  CATALOG.tree.forEach(function(top){
+    var li = el("li");
+    var a = el("a", null, catName(top));
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    li.appendChild(a); ul.appendChild(li);
+  });
+}
+
+/* ============================================================
+   目的国 / 币种 / 语言
+   ============================================================ */
+function buildDestSelect(){
+  var sel = document.getElementById("destSel");
+  var codes = CATALOG.countries.slice().sort(function(a, b){
+    var na = (CATALOG.cname[a] || {})[lang] || a, nb2 = (CATALOG.cname[b] || {})[lang] || b;
+    return na.localeCompare(nb2);
+  });
+  sel.innerHTML = "";
+  codes.forEach(function(c){
+    var o = document.createElement("option");
+    o.value = c;
+    o.textContent = (CATALOG.cname[c] || {})[lang] || c;
+    if (c === dest) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function applyCopy(){
+  document.documentElement.lang = "en";
+  document.querySelectorAll("[data-i18n]").forEach(function(node){
+    var val = t(node.dataset.i18n, baseline[node.dataset.i18n]);
+    if (val != null) node.innerHTML = val;
+  });
+  if (CATALOG) {
+    buildDestSelect();
+    renderNav(); renderHeroTiles(); renderCatGrid(); renderNewIn();
+    renderLabels(); renderFootShop();
+    document.getElementById("kvDest").textContent = CATALOG.countries.length;
+  }
+  document.title = "Atelier Nord — Selected labels, shipped to Europe";
+}
+
+function refreshWA(){
+  var msg = "Hi! I'd like to ask about your catalogue.";
+  var link = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+  ["waHead","waMobile"].forEach(function(id){
+    var n = document.getElementById(id);
+    if (n) n.setAttribute("href", link);
+  });
+}
+
+/* 埋点 */
+function track(type, extra){
+  var payload = Object.assign({ type:type, path:location.pathname, locale:"en", currency:currency, dest:dest }, extra || {});
+  /* 默认不发：这是纯静态站，没有收集端，每条交互发一次 beacon 只会让主机日志里
+     出现一片 405，排查真正的 404 时非常碍事。将来接了统计后端，在页面里设
+     window.__EVENTS_ENDPOINT__="/api/e" 就会自动生效，不用改这里。 */
+  if (window.__EVENTS_ENDPOINT__ && navigator.sendBeacon) {
+    try { navigator.sendBeacon(window.__EVENTS_ENDPOINT__, new Blob([JSON.stringify(payload)], {type:"application/json"})); } catch(e){}
+  }
+  if (window.__DEBUG_EVENTS__) console.log("[event]", payload);
+}
+
+/* ============================================================
+   绑定
+   ============================================================ */
+document.getElementById("destSel").addEventListener("change", function(e){
+  dest = e.target.value;
+  currency = ccyFor(dest);          // 币种跟随国家，不手选
+  if (CATALOG) renderNewIn();
+  track("dest_switch", { dest: dest, currency: currency });
+});
+
+/* ============================================================
+   启动
+   ============================================================ */
+fetch("data/catalog.json", { cache:"no-store" })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    CATALOG = data;
+    /* 访客国家：正式站由 Cloudflare CF-IPCountry 注入；预览站用 URL 或默认 DE 兜底 */
+    var q = new URLSearchParams(location.search);
+    var qd = (q.get("dest") || "").toUpperCase();
+    if (qd && CATALOG.countries.indexOf(qd) >= 0) dest = qd;
+    else if (CATALOG.countries.indexOf("DE") >= 0) dest = "DE";
+    currency = ccyFor(dest);
+    applyCopy();
+    refreshWA();
+    track("pv");
+  })
+  .catch(function(err){
+    document.getElementById("newCards").innerHTML =
+      '<div class="empty"><b>Catalogue failed to load</b>' +
+      'data/catalog.json is missing or invalid. Run tools/export_catalog.py.</div>';
+    console.error(err);
+  });
+</script>
+</body>
+</html>

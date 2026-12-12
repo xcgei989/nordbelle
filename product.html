@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product | Atelier Nord</title>
+<meta name="description" content="Trade catalogue item — price includes shipping and duties to your delivery country.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 详情页专用：两栏 PDP + 品牌字母占位图 */
+.pdp{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; padding:32px 0 64px; align-items:start}
+.pdp .shot{background:#fff; border:1px solid var(--line); border-radius:var(--r-md);
+  aspect-ratio:1; display:grid; place-items:center; position:relative; overflow:hidden}
+.pdp .shot span.mark{font-family:var(--serif); font-size:clamp(72px,10vw,128px); color:#E2DCD0; letter-spacing:.02em}
+.pdp .shot .pending{position:absolute; left:14px; bottom:12px; font-size:10.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted)}
+/* 有实拍图时改成竖排：大图 + 缩略图条。白底 contain 不裁切，抠好的图裁边就破相 */
+.pdp .shot.has-img{display:block; aspect-ratio:auto}
+.pdp .shot .pdp-main{width:100%; aspect-ratio:1; object-fit:contain; display:block; background:#fff}
+/* width:100% 不能省：容器继承下来的居中上下文会让 flex 块收缩成 fit-content，
+   结果缩略图条只有 332px 宽还居中，边框只画一半，看着像排版坏了。 */
+.pdp .pdp-thumbs{width:100%; display:flex; justify-content:flex-start; gap:8px; padding:10px;
+  overflow-x:auto; border-top:1px solid var(--line); background:#FCFBF8}
+.pdp .pdp-thumb{padding:0; width:56px; height:56px; flex:0 0 auto; border:1px solid var(--line);
+  border-radius:var(--r-md); background:#fff; cursor:pointer; overflow:hidden}
+.pdp .pdp-thumb img{width:100%; height:100%; object-fit:contain; display:block}
+.pdp .pdp-thumb.on{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+.pdp .brandline{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+.pdp h1{font-family:var(--serif); font-weight:400; font-size:clamp(26px,3vw,36px); line-height:1.15;
+  letter-spacing:-.01em; margin:0 0 8px}
+.pdp .sub{font-size:13.5px; color:var(--muted); margin:0 0 22px}
+.pdp .price{font-size:26px; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.pdp .pnote{font-size:12px; color:var(--muted); margin:6px 0 0}
+.pdp hr{border:0; border-top:1px solid var(--line); margin:22px 0}
+.pdp .cta-row{display:flex; gap:10px; margin:22px 0 12px; flex-wrap:wrap}
+.pdp .fine{font-size:11.5px; color:var(--muted); margin:0}
+.deliver{border:1px solid var(--line); border-radius:var(--r-sm); padding:14px 16px; margin-top:22px}
+.deliver .hd{display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:8px}
+.deliver .hd svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6}
+.deliver .ln{font-size:13.5px; margin:0 0 4px; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
+.deliver .ln b{font-variant-numeric:tabular-nums}
+.deliver select{border:0; border-bottom:1px solid var(--line); background:none; font:inherit;
+  font-size:13.5px; padding:2px 0; color:var(--ink)}
+.deliver .dates{font-size:12.5px; color:var(--muted); margin:0; font-variant-numeric:tabular-nums}
+.spec{display:grid; grid-template-columns:auto 1fr; gap:8px 20px; font-size:13px; margin:0}
+.spec dt{color:var(--muted)}
+.spec dd{margin:0}
+.acc{border-top:1px solid var(--line); padding:14px 0}
+.acc summary{cursor:pointer; font-size:13.5px; list-style:none; display:flex; justify-content:space-between}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+"; color:var(--muted)}
+.acc[open] summary::after{content:"–"}
+.acc .body{font-size:13px; color:var(--ink-2); padding-top:10px; line-height:1.7}
+.related{border-top:1px solid var(--line); padding:56px 0 64px}
+.related h2{font-family:var(--serif); font-weight:400; font-size:clamp(22px,2.2vw,28px); margin:0 0 4px}
+.related p.k{font-size:13px; color:var(--muted); margin:0 0 26px}
+@media (max-width:900px){
+  .pdp{grid-template-columns:1fr; gap:28px; padding-top:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <p data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</p>
+    <div class="right">
+      <span class="dest">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+        <select id="destSel" aria-label="Deliver to"></select>
+      </span>
+      <!-- 币种不设手选：由目的国唯一决定（US→USD、GB→GBP、其余→EUR） -->
+    </div>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">Atelier Nord<span data-i18n="brandSub">Selected Labels</span></a>
+    <nav class="nav" id="mainNav" aria-label="Main"></nav>
+    <div class="head-tools">
+      <a class="icon-btn wa" id="waHead" href="#" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <ol id="crumbs" style="list-style:none;display:flex;gap:8px;padding:18px 0 0;margin:0;
+      font-size:12px;color:var(--muted);flex-wrap:wrap"></ol>
+</div>
+
+<main class="wrap">
+  <div class="pdp">
+    <!-- 没有实拍图：用品牌字母占位，不塞品类不符的图 -->
+    <div class="shot" id="pdpShot">
+      <span class="mark" id="pdpMark">—</span>
+      <span class="pending" data-i18n="pending">Photography pending</span>
+    </div>
+
+    <div class="info">
+      <p class="brandline" id="pBrand">—</p>
+      <h1 id="pTitle">—</h1>
+      <p class="sub" id="pSub"></p>
+
+      <div class="price" id="pPrice">—</div>
+      <p class="pnote" id="pNote"></p>
+
+      <hr>
+
+      <div class="deliver">
+        <div class="hd">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+          <span data-i18n="delTitle">Estimated delivery</span>
+        </div>
+        <p class="ln">
+          <b id="delDays">—</b>
+          <span data-i18n="delDaysWord">days</span>
+          <span data-i18n="delTo">to</span>
+          <select id="delCountry" aria-label="Destination country"></select>
+        </p>
+        <p class="dates" id="etaDates"></p>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" id="waMain" href="#">
+          <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm5.1 13.6c-.2.6-1.2 1.2-2 1.3-.5.1-1.2 0-2.5-.6a11 11 0 0 1-4.4-4.2c-.6-1-.9-1.8-.8-2.5.1-.7.6-1.5 1.1-1.8.3-.2.7-.1.9.2l.9 1.5c.1.3.1.5-.1.8l-.4.5c-.2.2-.2.4 0 .7.5.8 1.3 1.6 2.1 2.1.3.2.5.2.7 0l.5-.5c.2-.2.5-.3.8-.1l1.5.9c.4.2.4.6.2 1z"/></svg>
+          <span data-i18n="cta">Enquire on WhatsApp</span>
+        </a>
+      </div>
+      <p class="fine" data-i18n="fine">No online checkout — we confirm stock and shipping personally, usually within one business day.</p>
+
+      <details class="acc" open>
+        <summary><span data-i18n="acc1">Details</span></summary>
+        <div class="body">
+          <dl class="spec" id="spec"></dl>
+        </div>
+      </details>
+      <details class="acc">
+        <summary><span data-i18n="acc2">Shipping &amp; duties</span></summary>
+        <div class="body" id="shipBody"></div>
+      </details>
+      <details class="acc">
+        <summary><span data-i18n="acc3">Returns</span></summary>
+        <div class="body" data-i18n="retBody">Sizing exchanges and transit damage are handled directly. Tell us within 14 days of delivery and we will arrange the rest.</div>
+      </details>
+    </div>
+  </div>
+
+  <section class="related" id="relatedSec">
+    <h2 data-i18n="relH2">More from this category</h2>
+    <p class="k" id="relSub"></p>
+    <div class="list-cards" id="relCards"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="bottom" style="display:flex;justify-content:space-between;padding:22px 0;
+         border-top:1px solid var(--line);font-size:12px;color:var(--muted)">
+      <span>© 2026 Atelier Nord</span>
+      <span data-i18n="footNote">Presentation site · no online payment</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+var CATALOG = null, PRODUCT = null;
+var RATES = { EUR:1, USD:1.09, GBP:0.85 };
+var WA_NUMBER = "447743059068";
+/* 不要在这里加备货天数：catalog.json 的 eta 是 db.transit_for() 的 eta_min/max，
+   已经含 dispatch_days（干线 + 备货）。前端再加一次就会把 9–12 天说成 12–15 天。 */
+var lang = "en", currency = "EUR", dest = "DE";
+var baseline = {};
+
+document.querySelectorAll("[data-i18n]").forEach(function(el){ baseline[el.dataset.i18n] = el.innerHTML; });
+
+var DICT = {
+  en:{
+    topbar:"Prices include shipping &amp; duties · Delivery from 7 days",
+    brandSub:"Selected Labels", navAll:"Shop all",
+    pending:"Photography pending",
+    delTitle:"Estimated delivery", delDaysWord:"days", delTo:"to",
+    cta:"Enquire on WhatsApp",
+    fine:"No online checkout — we confirm stock and shipping personally, usually within one business day.",
+    acc1:"Details", acc2:"Shipping &amp; duties", acc3:"Returns",
+    retBody:"Sizing exchanges and transit damage are handled directly. Tell us within 14 days of delivery and we will arrange the rest.",
+    relH2:"More from this category",
+    kBrand:"Label", kType:"Product type", kWeight:"Weight", kRef:"Reference",
+    priceNote:"Price includes shipping & duties to ",
+    shipBody:"Quoted per destination country and weight band, consolidated and tracked. Import VAT and duty are already inside the price — nothing is collected on delivery.",
+    etaPrefix:"Arrives approx. ", items:"items",
+    footNote:"Presentation site · no online payment",
+    noProd:"Product not found", noProdS:"This reference is not in the current catalogue."
+  }
+};
+
+function t(key, fallback){
+  var d = DICT.en || {};
+  if (d[key] != null) return d[key];
+  if (fallback != null) return fallback;
+  return baseline[key] != null ? baseline[key] : key;
+}
+/* 币种跟着目的国走：美国必须看到美元，英国必须看到英镑 */
+var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
+function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
+function money(eur){
+  var dec = currency === "EUR" ? 0 : 2;   // 欧元是整数价，不用补 .00
+  return new Intl.NumberFormat("en-IE",
+    { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec })
+    .format(eur * RATES[currency]);
+}
+function fmtDate(days){
+  var d = new Date(); d.setDate(d.getDate() + days);
+  return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short" }).format(d);
+}
+function el(tag, cls, txt){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+}
+function catName(c){ return c.name.en || c.name; }
+function cName(cc){ return (CATALOG.cname[cc] || {}).en || cc; }
+function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+
+/* 二级 → 一级 */
+function parentOf(slug){
+  var hit = null;
+  CATALOG.tree.forEach(function(top){
+    if (top.slug === slug) hit = top;
+    top.children.forEach(function(c){ if (c.slug === slug) hit = top; });
+  });
+  return hit;
+}
+function findCat(slug){
+  var found = null;
+  CATALOG.tree.forEach(function(top){
+    if (top.slug === slug) found = top;
+    top.children.forEach(function(c){ if (c.slug === slug) found = c; });
+  });
+  return found;
+}
+
+function renderNav(){
+  var nav = document.getElementById("mainNav");
+  nav.innerHTML = "";
+  var all = el("a", null, t("navAll", "Shop all"));
+  all.href = "category.html";
+  nav.appendChild(all);
+  CATALOG.tree.forEach(function(top){
+    var a = el("a", null, catName(top));
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    nav.appendChild(a);
+  });
+}
+
+function renderCrumbs(){
+  var ol = document.getElementById("crumbs");
+  ol.innerHTML = "";
+  function li(txt, href){
+    var n = el("li");
+    if (href) { var a = el("a", null, txt); a.href = href; a.style.color = "inherit"; n.appendChild(a); }
+    else n.textContent = txt;
+    ol.appendChild(n);
+  }
+  li("Home", "index.html"); ol.appendChild(el("li", null, "/"));
+  var top = parentOf(PRODUCT.cat);
+  if (top) {
+    li(catName(top), "category.html?cat=" + encodeURIComponent(top.slug));
+    ol.appendChild(el("li", null, "/"));
+  }
+  var sub = findCat(PRODUCT.cat);
+  if (sub && sub !== top) {
+    li(catName(sub), "category.html?cat=" + encodeURIComponent(sub.slug));
+    ol.appendChild(el("li", null, "/"));
+  }
+  ol.appendChild(el("li", null, PRODUCT.name[lang] || PRODUCT.name.en));
+}
+
+/* 画廊只在商品换掉时重建一次。renderProduct() 切语言/币种/目的国都会重跑，
+   如果画廊也跟着重渲染，用户刚点开的第 4 张图会被打回第 1 张。 */
+var galleryFor = null;
+/* 有图时画廊与语言无关（只跟商品走）；无图时的占位文案要跟着语言变 */
+function galleryKey(){
+  return PRODUCT.id + ((PRODUCT.photos || []).length ? "" : "|" + lang);
+}
+function renderGallery(){
+  var shot = document.getElementById("pdpShot");
+  var photos = PRODUCT.photos || [];
+  var alt = PRODUCT.name[lang] || PRODUCT.name.en;
+
+  if (!photos.length) {
+    /* 无实拍图：保留字母占位块，绝不拿品类不符的图凑数 */
+    shot.className = "shot";
+    shot.innerHTML = "";
+    shot.appendChild(el("span", "mark", (PRODUCT.brandName || "?").charAt(0)));
+    shot.appendChild(el("span", "pending", t("pending", "Photography pending")));
+    return;
+  }
+
+  shot.className = "shot has-img";
+  shot.innerHTML = "";
+
+  var main = el("img", "pdp-main");
+  main.alt = alt;
+  shot.appendChild(main);
+
+  var strip = el("div", "pdp-thumbs");
+  var btns = [];
+  function pick(i){
+    var p = photos[i];
+    /* 缩略图缺了就退回大图，大图再坏就不硬撑 —— 宁可显示空底也不显示碎图标 */
+    main.onerror = function(){ main.onerror = null; main.src = p.f; };
+    main.src = p.t || p.f;
+    btns.forEach(function(b, j){ b.classList.toggle("on", j === i); });
+  }
+  photos.forEach(function(p, i){
+    var b = el("button", "pdp-thumb");
+    b.type = "button";
+    b.setAttribute("aria-label", alt + " — " + (i + 1));
+    var im = el("img");
+    im.loading = "lazy";
+    im.alt = "";
+    im.onerror = function(){ im.onerror = null; im.src = p.f; };
+    im.src = p.t || p.f;
+    b.appendChild(im);
+    b.addEventListener("click", function(){ pick(i); });
+    strip.appendChild(b);
+    btns.push(b);
+  });
+  shot.appendChild(strip);
+  pick(0);
+}
+
+function renderProduct(){
+  if (galleryFor !== galleryKey()) { renderGallery(); galleryFor = galleryKey(); }
+  document.getElementById("pBrand").textContent = PRODUCT.brandName || "";
+  document.getElementById("pTitle").textContent = PRODUCT.name[lang] || PRODUCT.name.en;
+  document.getElementById("pSub").textContent = PRODUCT.meta[lang] || PRODUCT.meta.en || "";
+
+  var price = PRODUCT.price[dest];
+  document.getElementById("pPrice").textContent = price != null ? money(price) : "—";
+  document.getElementById("pNote").textContent = price != null
+    ? t("priceNote", "Price includes shipping & duties to ") + cName(dest) : "";
+
+  var box = document.getElementById("delCountry");
+  box.innerHTML = "";
+  CATALOG.countries.forEach(function(cc){
+    var o = document.createElement("option");
+    o.value = cc; o.textContent = cName(cc);
+    if (cc === dest) o.selected = true;
+    box.appendChild(o);
+  });
+
+  var eta = PRODUCT.eta[dest];
+  if (eta) {
+    document.getElementById("delDays").textContent = eta[0] + "–" + eta[1];
+    document.getElementById("etaDates").textContent = t("etaPrefix", "Arrives approx. ") +
+      fmtDate(eta[0]) + " – " + fmtDate(eta[1]);
+  } else {
+    document.getElementById("delDays").textContent = "—";
+    document.getElementById("etaDates").textContent = "";
+  }
+
+  /* 规格只用真实字段，不编尺寸 */
+  var spec = document.getElementById("spec");
+  spec.innerHTML = "";
+  function row(k, v){
+    spec.appendChild(el("dt", null, k));
+    spec.appendChild(el("dd", null, v));
+  }
+  row(t("kBrand", "Label"), PRODUCT.brandName || "—");
+  var sub = findCat(PRODUCT.cat);
+  if (sub) row(t("kType", "Product type"), catName(sub));
+  row(t("kWeight", "Weight"), PRODUCT.weight_g + " g");
+  row(t("kRef", "Reference"), PRODUCT.ref || PRODUCT.id.toUpperCase());
+
+  document.getElementById("shipBody").textContent = t("shipBody", "");
+
+  document.title = (PRODUCT.brandName ? PRODUCT.brandName + " — " : "") +
+    (PRODUCT.name[lang] || PRODUCT.name.en) + " | Atelier Nord";
+  renderCrumbs();
+}
+
+function card(p){
+  var a = el("article", "pcard");
+  var shot = el("a", "shot");
+  shot.href = "product.html?id=" + encodeURIComponent(p.id);
+  var ph = el("div", "ph");
+  if (p.img) {
+    var im = el("img");
+    im.src = p.img;
+    im.alt = p.name[lang] || p.name.en;
+    im.loading = "lazy";
+    ph.className = "ph has-img";
+    im.onerror = function(){
+      ph.className = "ph";
+      im.remove();
+      ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+    };
+    ph.appendChild(im);
+  } else {
+    ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+  }
+  shot.appendChild(ph); a.appendChild(shot);
+
+  var body = el("div", "body");
+  body.appendChild(el("div", "bname", p.brandName || ""));
+  body.appendChild(el("h3", null, p.name[lang] || p.name.en));
+  body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en || ""));
+  var pr = p.price[dest];
+  body.appendChild(el("div", "price", pr != null ? money(pr) : "—"));
+  a.appendChild(body);
+  return a;
+}
+
+/* 同类目其他商品：让「点进短袖 → 看到其他品牌的短袖」在详情页也闭环 */
+function renderRelated(){
+  var parent = parentOf(PRODUCT.cat);
+  var scope = {};
+  if (parent) {
+    scope[parent.slug] = 1;
+    parent.children.forEach(function(c){ scope[c.slug] = 1; });
+  }
+  var list = CATALOG.products.filter(function(p){
+    return p.id !== PRODUCT.id && scope[p.cat];
+  });
+  var box = document.getElementById("relCards");
+  box.innerHTML = "";
+  list.slice(0, 4).forEach(function(p){ box.appendChild(card(p)); });
+  document.getElementById("relSub").textContent = parent
+    ? catName(parent) + " · " + plural(list.length + 1, "item", "items")
+    : "";
+  document.getElementById("relatedSec").hidden = list.length === 0;
+}
+
+function buildDestSelect(){
+  var sel = document.getElementById("destSel");
+  sel.innerHTML = "";
+  CATALOG.countries.slice().sort(function(a, b){
+    return cName(a).localeCompare(cName(b));
+  }).forEach(function(cc){
+    var o = document.createElement("option");
+    o.value = cc; o.textContent = cName(cc);
+    if (cc === dest) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function applyCopy(){
+  document.documentElement.lang = "en";
+  document.querySelectorAll("[data-i18n]").forEach(function(node){
+    var val = t(node.dataset.i18n, baseline[node.dataset.i18n]);
+    if (val != null) node.innerHTML = val;
+  });
+  if (CATALOG && PRODUCT) {
+    buildDestSelect();
+    renderNav();
+    renderProduct();
+    renderRelated();
+  }
+  refreshWA();
+}
+
+function refreshWA(){
+  if (!PRODUCT) return;
+  var name = PRODUCT.name[lang] || PRODUCT.name.en;
+  var ref = PRODUCT.ref || PRODUCT.id.toUpperCase();
+  var msg = "Hi! I'd like to ask about " + name + " (" + ref + ") shipped to " + cName(dest) + ".";
+  var link = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+  ["waHead","waMain"].forEach(function(id){
+    var n = document.getElementById(id);
+    if (n) n.setAttribute("href", link);
+  });
+}
+
+document.getElementById("destSel").addEventListener("change", function(e){
+  dest = e.target.value;
+  currency = ccyFor(dest);          // 币种跟随国家，不手选
+  if (PRODUCT) { renderProduct(); renderRelated(); refreshWA(); }
+});
+document.getElementById("delCountry").addEventListener("change", function(e){
+  dest = e.target.value;
+  currency = ccyFor(dest);
+  document.getElementById("destSel").value = dest;
+  renderProduct(); renderRelated(); refreshWA();
+});
+
+fetch("data/catalog.json", { cache:"no-store" })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    CATALOG = data;
+    var q = new URLSearchParams(location.search);
+    var want = q.get("id");
+    PRODUCT = CATALOG.products.filter(function(p){ return p.id === want; })[0] || CATALOG.products[0];
+
+    var qd = (q.get("dest") || "").toUpperCase();
+    if (qd && CATALOG.countries.indexOf(qd) >= 0) dest = qd;
+    currency = ccyFor(dest);
+
+    if (!PRODUCT) {
+      document.querySelector(".pdp").innerHTML =
+        '<div class="empty"><b>' + t("noProd", "Product not found") + '</b>' +
+        t("noProdS", "") + '</div>';
+      return;
+    }
+    applyCopy();
+  })
+  .catch(function(err){
+    document.querySelector(".pdp").innerHTML =
+      '<div class="empty"><b>Catalogue failed to load</b>' +
+      'data/catalog.json is missing. Run tools/export_catalog.py.</div>';
+    console.error(err);
+  });
+</script>
+</body>
+</html>
