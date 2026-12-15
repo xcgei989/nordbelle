@@ -197,7 +197,6 @@
    —— 逐国售价与时效都是 db.compute_price() 的实算结果，不在这里手写
    ============================================================ */
 var CATALOG = null;
-var RATES = { EUR:1, USD:1.09, GBP:0.85 };
 var WA_NUMBER = "447743059068";
 /* 不要在这里加备货天数：catalog.json 的 eta 已含 dispatch_days，再加一次就是重复计算 */
 var lang = "en", currency = "EUR", dest = "DE";
@@ -251,10 +250,11 @@ function t(key, fallback){
    不跟国家绑定的话，客户在美国看到 € 会直接怀疑这站靠不靠谱。 */
 var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
 function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
-function money(eur){
-  var v = eur * RATES[currency];
+/* catalog.json 的 price[dest] 已经是目的国币种金额（发布时按 GBP/USD/EUR
+   各自汇率算好，与工作台定价体检同一口径），这里只做格式化，不再乘固定汇率。 */
+function money(v){
   /* 欧元价已经是整数（后端四舍五入取整），再补两位小数反而像没改；
-     美元/英镑是换算过来的，必须带分。 */
+     美元/英镑带分。 */
   var dec = currency === "EUR" ? 0 : 2;
   return new Intl.NumberFormat("en-IE",
     { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);

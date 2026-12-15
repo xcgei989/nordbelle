@@ -56,6 +56,37 @@
 .related{border-top:1px solid var(--line); padding:56px 0 64px}
 .related h2{font-family:var(--serif); font-weight:400; font-size:clamp(22px,2.2vw,28px); margin:0 0 4px}
 .related p.k{font-size:13px; color:var(--muted); margin:0 0 26px}
+/* 规格选择：按 spec 键分组（Size / Colour …），每个值一个圆角按钮 */
+.pdp .skus{margin:18px 0 0}
+.pdp .sku-group{margin:0 0 12px}
+.pdp .sku-hd{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 7px}
+.pdp .sku-opts{display:flex; flex-wrap:wrap; gap:8px}
+.pdp .sku-pill{min-width:52px; padding:7px 12px; border:1px solid var(--line); border-radius:999px;
+  background:#fff; color:var(--ink); font:inherit; font-size:13px; line-height:1.2; cursor:pointer;
+  font-variant-numeric:tabular-nums}
+.pdp .sku-pill:hover:not(:disabled){border-color:var(--ink-2)}
+.pdp .sku-pill.on{border-color:var(--ink); background:var(--ink); color:#fff}
+.pdp .sku-pill:disabled{opacity:.35; cursor:not-allowed}
+.pdp .sku-code{font-size:12px; color:var(--muted); margin:2px 0 0; font-variant-numeric:tabular-nums}
+/* 主图可点开大图 */
+.pdp .shot .pdp-main{cursor:zoom-in}
+/* 详情图：每张都是完整方图，不拉伸；点击同样进大图 */
+.pdp-details{border-top:1px solid var(--line); padding:44px 0 8px}
+.pdp-details[hidden]{display:none}
+.pdp-details h2{font-family:var(--serif); font-weight:400; font-size:clamp(22px,2.2vw,28px); margin:0 0 20px}
+.detail-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px}
+.detail-shot{padding:0; border:1px solid var(--line); border-radius:var(--r-md); background:#fff;
+  overflow:hidden; cursor:zoom-in; aspect-ratio:1; display:block}
+.detail-shot img{width:100%; height:100%; object-fit:contain; display:block}
+/* 大图遮罩：点图打开，再点任意处（或按 Esc）关闭 */
+.lightbox{position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+  padding:24px; background:rgba(20,18,15,.88); cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:min(94vw,1100px); max-height:92vh; width:auto; height:auto; object-fit:contain;
+  background:#fff; border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.45); cursor:zoom-out}
+.lightbox .lb-close{position:absolute; top:14px; right:18px; width:40px; height:40px; border:0;
+  border-radius:50%; background:rgba(255,255,255,.92); color:#1b1b1b; font-size:22px; line-height:1;
+  cursor:pointer}
 @media (max-width:900px){
   .pdp{grid-template-columns:1fr; gap:28px; padding-top:16px}
 }
@@ -109,6 +140,8 @@
       <div class="price" id="pPrice">—</div>
       <p class="pnote" id="pNote"></p>
 
+      <div class="skus" id="pdpSkus" hidden></div>
+
       <hr>
 
       <div class="deliver">
@@ -150,6 +183,11 @@
     </div>
   </div>
 
+  <section class="pdp-details" id="pdpDetails" hidden>
+    <h2 data-i18n="detailH2">Product details</h2>
+    <div class="detail-grid" id="detailGrid"></div>
+  </section>
+
   <section class="related" id="relatedSec">
     <h2 data-i18n="relH2">More from this category</h2>
     <p class="k" id="relSub"></p>
@@ -167,9 +205,14 @@
   </div>
 </footer>
 
+<!-- 点击图片放大的遮罩层：点图打开，再点一下（或按 Esc）关闭 -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged image">
+  <img id="lbImg" alt="">
+  <button class="lb-close" id="lbClose" type="button" aria-label="Close">&times;</button>
+</div>
+
 <script>
 var CATALOG = null, PRODUCT = null;
-var RATES = { EUR:1, USD:1.09, GBP:0.85 };
 var WA_NUMBER = "447743059068";
 /* 不要在这里加备货天数：catalog.json 的 eta 是 db.transit_for() 的 eta_min/max，
    已经含 dispatch_days（干线 + 备货）。前端再加一次就会把 9–12 天说成 12–15 天。 */
@@ -189,6 +232,7 @@ var DICT = {
     acc1:"Details", acc2:"Shipping &amp; duties", acc3:"Returns",
     retBody:"Sizing exchanges and transit damage are handled directly. Tell us within 14 days of delivery and we will arrange the rest.",
     relH2:"More from this category",
+    detailH2:"Product details", skuCode:"Item no. ",
     kBrand:"Label", kType:"Product type", kWeight:"Weight", kRef:"Reference",
     priceNote:"Price includes shipping & duties to ",
     shipBody:"Quoted per destination country and weight band, consolidated and tracked. Import VAT and duty are already inside the price — nothing is collected on delivery.",
@@ -207,11 +251,13 @@ function t(key, fallback){
 /* 币种跟着目的国走：美国必须看到美元，英国必须看到英镑 */
 var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
 function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
-function money(eur){
+/* catalog.json 的 price[dest] 已经是目的国币种金额（发布时按 GBP/USD/EUR
+   各自汇率算好，与工作台定价体检同一口径），这里只做格式化，不再乘固定汇率。 */
+function money(v){
   var dec = currency === "EUR" ? 0 : 2;   // 欧元是整数价，不用补 .00
   return new Intl.NumberFormat("en-IE",
     { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec })
-    .format(eur * RATES[currency]);
+    .format(v);
 }
 /* 售价区间：同一件货的几个尺码进货价不同，按各自成本算出来的售价就不同，
    所以显示「€28 – €33」而不是一个数。上下沿相等（大多数商品）只显示一个价。 */
@@ -288,6 +334,25 @@ function renderCrumbs(){
   ol.appendChild(el("li", null, PRODUCT.name[lang] || PRODUCT.name.en));
 }
 
+/* 点击放大：点图打开遮罩，再点任意处或按 Esc 关闭 */
+var LB = document.getElementById("lightbox");
+var LB_IMG = document.getElementById("lbImg");
+function openLightbox(src, alt){
+  if (!src) return;
+  LB_IMG.src = src;
+  LB_IMG.alt = alt || "";
+  LB.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeLightbox(){
+  if (LB.hidden) return;
+  LB.hidden = true;
+  LB_IMG.removeAttribute("src");
+  document.body.style.overflow = "";
+}
+LB.addEventListener("click", closeLightbox);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeLightbox(); });
+
 /* 画廊只在商品换掉时重建一次。renderProduct() 切语言/币种/目的国都会重跑，
    如果画廊也跟着重渲染，用户刚点开的第 4 张图会被打回第 1 张。 */
 var galleryFor = null;
@@ -318,13 +383,20 @@ function renderGallery(){
 
   var strip = el("div", "pdp-thumbs");
   var btns = [];
+  var cur = 0;
   function pick(i){
     var p = photos[i];
-    /* 缩略图缺了就退回大图，大图再坏就不硬撑 —— 宁可显示空底也不显示碎图标 */
-    main.onerror = function(){ main.onerror = null; main.src = p.f; };
-    main.src = p.t || p.f;
+    cur = i;
+    /* 大图必须用全尺寸 p.f（800px）：以前用 p.t（400 缩略图）拉到大图位，线上就是糊的。
+       大图缺了才退缩略图，再坏就不硬撑——宁可显示白底也不显示碎图标 */
+    main.onerror = function(){ main.onerror = null; main.src = p.t || ""; };
+    main.src = p.f || p.t;
     btns.forEach(function(b, j){ b.classList.toggle("on", j === i); });
   }
+  main.addEventListener("click", function(){
+    var p = photos[cur] || photos[0];
+    if (p) openLightbox(p.f || p.t, alt);
+  });
   photos.forEach(function(p, i){
     var b = el("button", "pdp-thumb");
     b.type = "button";
@@ -343,8 +415,117 @@ function renderGallery(){
   pick(0);
 }
 
+var skusFor = null, detailsFor = null;
+
+/* SKU 规格：按 spec 的键分组（Size / Colour …），每个取值一个按钮。
+   同一组内多键（颜色 × 尺码）时，没有对应变体的组合置灰不可选。 */
+function renderSkus(){
+  if (skusFor === PRODUCT.id) return;
+  skusFor = PRODUCT.id;
+  var box = document.getElementById("pdpSkus");
+  var skus = PRODUCT.skus || [];
+  box.innerHTML = "";
+  var keys = [];
+  skus.forEach(function(s){
+    Object.keys(s.spec || {}).forEach(function(k){ if (keys.indexOf(k) < 0) keys.push(k); });
+  });
+  if (!skus.length || !keys.length) { box.hidden = true; return; }
+
+  var picked = {};
+  var firstSpec = skus[0].spec || {};
+  keys.forEach(function(k){
+    picked[k] = firstSpec[k] != null ? String(firstSpec[k]) : null;
+  });
+  var groups = {};
+
+  function valOf(s, k){
+    var sp = s.spec || {};
+    return sp[k] == null ? "" : String(sp[k]);
+  }
+  function matchSku(){
+    return skus.filter(function(s){
+      return keys.every(function(k){
+        return picked[k] == null || valOf(s, k) === picked[k];
+      });
+    })[0] || null;
+  }
+  function hasOption(k, val){
+    return skus.some(function(s){
+      if (valOf(s, k) !== val) return false;
+      return keys.every(function(k2){
+        return k2 === k || picked[k2] == null || valOf(s, k2) === picked[k2];
+      });
+    });
+  }
+  var codeLine = el("p", "sku-code");
+  function refresh(){
+    keys.forEach(function(k){
+      (groups[k] || []).forEach(function(o){
+        var on = picked[k] === o.val;
+        o.btn.classList.toggle("on", on);
+        o.btn.setAttribute("aria-pressed", on ? "true" : "false");
+        o.btn.disabled = !on && !hasOption(k, o.val);
+      });
+    });
+    var hit = matchSku();
+    codeLine.textContent = hit && hit.code ? t("skuCode", "Item no. ") + hit.code : "";
+    codeLine.hidden = !codeLine.textContent;
+  }
+
+  keys.forEach(function(k){
+    var grp = el("div", "sku-group");
+    grp.appendChild(el("p", "sku-hd", k));
+    var row = el("div", "sku-opts");
+    var seen = {};
+    groups[k] = [];
+    skus.forEach(function(s){
+      var v = valOf(s, k);
+      if (!v || seen[v]) return;
+      seen[v] = 1;
+      var b = el("button", "sku-pill", v);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picked[k] = v; refresh(); });
+      row.appendChild(b);
+      groups[k].push({val: v, btn: b});
+    });
+    grp.appendChild(row);
+    box.appendChild(grp);
+  });
+  box.appendChild(codeLine);
+  refresh();
+  box.hidden = false;
+}
+
+/* 详情图：逐张铺开，点击进大图（不再被截掉、也不需要二次加载） */
+function renderDetails(){
+  if (detailsFor === PRODUCT.id) return;
+  detailsFor = PRODUCT.id;
+  var sec = document.getElementById("pdpDetails");
+  var grid = document.getElementById("detailGrid");
+  var list = PRODUCT.details || [];
+  var alt = PRODUCT.name[lang] || PRODUCT.name.en;
+  grid.innerHTML = "";
+  if (!list.length) { sec.hidden = true; return; }
+  list.forEach(function(src, i){
+    var b = el("button", "detail-shot");
+    b.type = "button";
+    b.setAttribute("aria-label", alt + " " + (i + 1));
+    var im = el("img");
+    im.loading = "lazy";
+    im.alt = alt + " " + (i + 1);
+    im.src = src;
+    b.appendChild(im);
+    b.addEventListener("click", function(){ openLightbox(src, alt); });
+    grid.appendChild(b);
+  });
+  sec.hidden = false;
+}
+
 function renderProduct(){
   if (galleryFor !== galleryKey()) { renderGallery(); galleryFor = galleryKey(); }
+  renderSkus();
+  renderDetails();
   document.getElementById("pBrand").textContent = PRODUCT.brandName || "";
   document.getElementById("pTitle").textContent = PRODUCT.name[lang] || PRODUCT.name.en;
   document.getElementById("pSub").textContent = PRODUCT.meta[lang] || PRODUCT.meta.en || "";
