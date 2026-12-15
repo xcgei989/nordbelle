@@ -259,6 +259,13 @@ function money(eur){
   return new Intl.NumberFormat("en-IE",
     { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
 }
+/* 售价区间：几个尺码进货价不同，按各自成本算出来的售价就不同，
+   显示「€28 – €33」。上下沿相等（大多数商品）只显示一个价。 */
+function priceLabel(lo, hi){
+  if (lo == null) return "—";
+  if (hi == null || hi === lo) return money(lo);
+  return money(lo) + " – " + money(hi);
+}
 function fmtDate(days){
   var d = new Date(); d.setDate(d.getDate() + days);
   return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short" }).format(d);
@@ -399,7 +406,7 @@ function card(p){
   body.appendChild(h3);
   body.appendChild(el("p", "meta", (p.meta[lang] || p.meta.en || "")));
   var price = p.price[dest];
-  body.appendChild(el("div", "price", price != null ? money(price) : "—"));
+  body.appendChild(el("div", "price", priceLabel(price, (p.priceHi || {})[dest])));
   var eta = p.eta[dest];
   if (eta) {
     body.appendChild(el("p", "eta", t("etaPrefix", "Arrives approx. ") +
