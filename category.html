@@ -12,7 +12,7 @@
 
 <div class="util">
   <div class="wrap">
-    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 9 business days</span></span>
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 10 days</span></span>
     <label class="udest">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
       <select id="destSel" aria-label="Deliver to"></select>
@@ -125,7 +125,7 @@ var CNAME = {};
 
 var DICT = { en:{
   utilB:"Duties included",
-  topbar:"Prices include shipping &amp; duties · Delivery from 9 business days",
+  topbar:"Prices include shipping &amp; duties · Delivery from 10 days",
   headWa:"WhatsApp", headHome:"Home", ctaWa:"Chat on WhatsApp",
   searchPh:"Search pieces, labels or product types…",
   crumbHome:"Home", "nav.all":"Shop all",
@@ -590,7 +590,7 @@ fetch("data/catalog.json", { cache:"no-store" }).then(function(r){
   return r.json();
 }).then(function(data){
   CATALOG = data;
-  if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery.holidays);
+  if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery);
   CNAME = data.cname || {};
   readURL();
   dest = "DE";

@@ -12,7 +12,7 @@
 
 <div class="util">
   <div class="wrap">
-    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 9 business days</span></span>
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 10 days</span></span>
     <label class="udest">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
       <select id="destSel" aria-label="Deliver to"></select>
@@ -69,7 +69,7 @@
         </div>
         <p class="ln">
           <b id="delDays">—</b>
-          <span data-i18n="delDaysWord">business days</span>
+          <span data-i18n="delDaysWord">days</span>
           <span data-i18n="delTo">to</span>
           <select id="delCountry" aria-label="Destination country"></select>
         </p>
@@ -146,11 +146,11 @@ document.querySelectorAll("[data-i18n]").forEach(function(el){ baseline[el.datas
 var DICT = {
   en:{
     utilB:"Duties included",
-    topbar:"Prices include shipping &amp; duties · Delivery from 9 business days",
+    topbar:"Prices include shipping &amp; duties · Delivery from 10 days",
     headWa:"WhatsApp", headBrowse:"Browse catalogue", headHome:"Home",
     ctaShort:"Ask on WhatsApp",
     pending:"Photography pending",
-    delTitle:"Estimated delivery", delDaysWord:"business days", delTo:"to",
+    delTitle:"Estimated delivery", delDaysWord:"days", delTo:"to",
     cta:"Enquire on WhatsApp",
     fine:"No online checkout — we confirm stock and shipping personally, usually within one business day.",
     acc1:"Details", acc2:"Shipping &amp; duties", acc3:"Returns",
@@ -607,7 +607,7 @@ fetch("data/catalog.json", { cache:"no-store" })
   .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(function(data){
     CATALOG = data;
-    if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery.holidays);
+    if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery);
     var q = new URLSearchParams(location.search);
     var want = q.get("id");
     PRODUCT = CATALOG.products.filter(function(p){ return p.id === want; })[0] || CATALOG.products[0];
