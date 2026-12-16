@@ -157,7 +157,7 @@ var DICT = {
     retBody:"Sizing exchanges and transit damage are handled directly. Tell us within 14 days of delivery and we will arrange the rest.",
     relH2:"More from this category",
     detailH2:"Product details", skuCode:"Item no. ",
-    kBrand:"Label", kType:"Product type", kWeight:"Weight", kRef:"Reference",
+    kBrand:"Label", kType:"Product type", kRef:"Reference",
     priceNote:"Price includes shipping & duties to ",
     shipBody:"Quoted per destination country and weight band, consolidated and tracked. Import VAT and duty are already inside the price — nothing is collected on delivery.",
     etaPrefix:"Arrives approx. ", items:"items",
@@ -485,7 +485,6 @@ function renderProduct(){
   row(t("kBrand", "Label"), PRODUCT.brandName || "—");
   var sub = findCat(PRODUCT.cat);
   if (sub) row(t("kType", "Product type"), catName(sub));
-  row(t("kWeight", "Weight"), PRODUCT.weight_g + " g");
   row(t("kRef", "Reference"), PRODUCT.ref || PRODUCT.id.toUpperCase());
 
   document.getElementById("shipBody").textContent = t("shipBody", "");
