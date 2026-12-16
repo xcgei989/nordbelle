@@ -579,6 +579,17 @@ function waLink(){
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
 }
 
+/* Destination country: ?dest= → remembered manual choice → IP country → DE.
+   Shared with index.html / product.html via assets/site.js (NBGeo). */
+function resolveDest(){
+  if (window.NBGeo) return window.NBGeo.resolve(CATALOG.countries, { timeoutMs: 1200 });
+  var q = new URLSearchParams(location.search);
+  var qd = (q.get("dest") || q.get("c") || "").toUpperCase();
+  if (qd && CATALOG.countries.indexOf(qd) >= 0) return Promise.resolve(qd);
+  if (CATALOG.countries.indexOf("DE") >= 0) return Promise.resolve("DE");
+  return Promise.resolve(CATALOG.countries[0] || "DE");
+}
+
 window.NBSetQuery = function(q){
   state.q = (q || "").trim();
   sync();
@@ -593,29 +604,31 @@ fetch("data/catalog.json", { cache:"no-store" }).then(function(r){
   if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery);
   CNAME = data.cname || {};
   readURL();
-  dest = "DE";
-  if (CATALOG.countries.indexOf(dest) < 0) dest = CATALOG.countries[0] || "DE";
-  currency = ccyFor(dest);
-  buildDestSelect();
-  document.getElementById("qInput").value = state.q;
-
-  var wa = waLink();
-  ["waHead","waMobile"].forEach(function(id){
-    var n = document.getElementById(id);
-    if (n) { n.href = wa; n.target = "_blank"; n.rel = "noopener"; }
-  });
-
-  document.getElementById("destSel").addEventListener("change", function(e){
-    dest = e.target.value;
+  return resolveDest().then(function(cc){
+    dest = CATALOG.countries.indexOf(cc) >= 0 ? cc : (CATALOG.countries[0] || "DE");
     currency = ccyFor(dest);
     buildDestSelect();
+    document.getElementById("qInput").value = state.q;
+
+    var wa = waLink();
+    ["waHead","waMobile"].forEach(function(id){
+      var n = document.getElementById(id);
+      if (n) { n.href = wa; n.target = "_blank"; n.rel = "noopener"; }
+    });
+
+    document.getElementById("destSel").addEventListener("change", function(e){
+      dest = e.target.value;
+      currency = ccyFor(dest);
+      if (window.NBGeo) window.NBGeo.remember(dest);
+      buildDestSelect();
+      sync();
+    });
+    document.getElementById("sortSel").addEventListener("change", function(e){
+      state.sort = e.target.value; sync();
+    });
+
     sync();
   });
-  document.getElementById("sortSel").addEventListener("change", function(e){
-    state.sort = e.target.value; sync();
-  });
-
-  sync();
 }).catch(function(err){
   document.getElementById("cards").innerHTML =
     '<div class="empty" style="grid-column:1/-1"><b>Catalogue failed to load</b>' + err.message + '</div>';

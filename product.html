@@ -593,15 +593,28 @@ function refreshWA(){
 document.getElementById("destSel").addEventListener("change", function(e){
   dest = e.target.value;
   currency = ccyFor(dest);
+  if (window.NBGeo) window.NBGeo.remember(dest);
   if (PRODUCT) { buildDestSelect(); renderProduct(); renderRelated(); refreshWA(); }
 });
 document.getElementById("delCountry").addEventListener("change", function(e){
   dest = e.target.value;
   currency = ccyFor(dest);
+  if (window.NBGeo) window.NBGeo.remember(dest);
   document.getElementById("destSel").value = dest;
   buildDestSelect();
   renderProduct(); renderRelated(); refreshWA();
 });
+
+/* Destination country: ?dest= → remembered manual choice → IP country → DE.
+   Shared with index.html / category.html via assets/site.js (NBGeo). */
+function resolveDest(){
+  if (window.NBGeo) return window.NBGeo.resolve(CATALOG.countries, { timeoutMs: 1200 });
+  var q = new URLSearchParams(location.search);
+  var qd = (q.get("dest") || q.get("c") || "").toUpperCase();
+  if (qd && CATALOG.countries.indexOf(qd) >= 0) return Promise.resolve(qd);
+  if (CATALOG.countries.indexOf("DE") >= 0) return Promise.resolve("DE");
+  return Promise.resolve(CATALOG.countries[0] || "DE");
+}
 
 fetch("data/catalog.json", { cache:"no-store" })
   .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -611,19 +624,18 @@ fetch("data/catalog.json", { cache:"no-store" })
     var q = new URLSearchParams(location.search);
     var want = q.get("id");
     PRODUCT = CATALOG.products.filter(function(p){ return p.id === want; })[0] || CATALOG.products[0];
+    return resolveDest().then(function(cc){
+      dest = CATALOG.countries.indexOf(cc) >= 0 ? cc : "DE";
+      currency = ccyFor(dest);
 
-    var qd = (q.get("dest") || "").toUpperCase();
-    if (qd && CATALOG.countries.indexOf(qd) >= 0) dest = qd;
-    else dest = "DE";
-    currency = ccyFor(dest);
-
-    if (!PRODUCT) {
-      document.querySelector(".pdp").innerHTML =
-        '<div class="empty" style="grid-column:1/-1"><b>' + t("noProd", "Product not found") + '</b>' +
-        t("noProdS", "") + '</div>';
-      return;
-    }
-    applyCopy();
+      if (!PRODUCT) {
+        document.querySelector(".pdp").innerHTML =
+          '<div class="empty" style="grid-column:1/-1"><b>' + t("noProd", "Product not found") + '</b>' +
+          t("noProdS", "") + '</div>';
+        return;
+      }
+      applyCopy();
+    });
   })
   .catch(function(err){
     document.querySelector(".pdp").innerHTML =

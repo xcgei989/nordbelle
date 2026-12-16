@@ -128,6 +128,126 @@
       .format(arrivalDate(totalDays));
   }
 
+  /* ---------- Destination country: IP auto-match + remembered manual choice ----------
+     Rules (2026-12-16):
+       1. ?dest=GB (or ?c=GB) in the URL wins and is remembered as the visitor's
+          explicit choice (shared links / deep links).
+       2. A manual pick in the header <select> is remembered (localStorage + cookie)
+          and survives every page (index / category / product) and later visits.
+          This was the BUG: each page defaulted to DE and product.html only read
+          ?dest=, so switching to the UK reverted to Germany on the product page.
+       3. First visit with no stored choice: detect the visitor's country from IP —
+          same-origin Cloudflare /cdn-cgi/trace (loc=XX) first, then api.country.is —
+          and pick that country when it is one of the shipping countries. The
+          result is cached per tab so page-to-page navigation does not re-probe.
+          A country outside the shipping list falls back (DE) in the caller. */
+  var NB_DEST_KEY = "nb_dest";
+  var NB_GEO_KEY = "nb_geo";
+  var NB_DEST_AGE = 31536000;
+
+  function nbNorm(cc){ return String(cc == null ? "" : cc).trim().toUpperCase(); }
+  function nbValid(cc, countries){
+    return !!cc && cc.length === 2 && countries.indexOf(cc) >= 0;
+  }
+  function nbCookieGet(k){
+    var m = document.cookie.match(new RegExp("(?:^|;\\s*)" + k + "=([^;]*)"));
+    if (!m) return "";
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  function nbCookieSet(k, v){
+    try {
+      document.cookie = k + "=" + encodeURIComponent(v) +
+        "; path=/; max-age=" + NB_DEST_AGE + "; SameSite=Lax";
+    } catch (e) {}
+  }
+  function nbGet(k){
+    try { var v = window.localStorage.getItem(k); if (v) return v; } catch (e) {}
+    return nbCookieGet(k);
+  }
+  function nbSet(k, v){
+    try { window.localStorage.setItem(k, v); } catch (e) {}
+    nbCookieSet(k, v);
+  }
+  function nbSessGet(k){
+    try { return window.sessionStorage.getItem(k) || ""; } catch (e) { return ""; }
+  }
+  function nbSessSet(k, v){
+    try { window.sessionStorage.setItem(k, v); } catch (e) {}
+  }
+  function nbJsonField(txt, keys){
+    try {
+      var j = JSON.parse(txt || "{}");
+      for (var i = 0; i < keys.length; i++){
+        var v = nbNorm(j[keys[i]]);
+        if (v.length === 2) return v;
+      }
+    } catch (e) {}
+    return "";
+  }
+  function nbFetchText(url, ms){
+    return new Promise(function(resolve){
+      var done = false, ctl = null;
+      var timer = setTimeout(function(){ finish(""); }, ms);
+      function finish(txt){
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (ctl) { try { ctl.abort(); } catch (e) {} }
+        resolve(txt || "");
+      }
+      try {
+        if (window.AbortController) ctl = new AbortController();
+        fetch(url, { cache:"no-store", credentials:"omit",
+                     signal: ctl ? ctl.signal : undefined })
+          .then(function(r){ return r.ok ? r.text() : ""; })
+          .then(finish, function(){ finish(""); });
+      } catch (e) { finish(""); }
+    });
+  }
+  function nbDetect(timeoutMs){
+    var cached = nbNorm(nbSessGet(NB_GEO_KEY));
+    if (cached) return Promise.resolve(cached === "??" ? "" : cached);
+    var per = Math.max(500, timeoutMs || 1200);
+    var trace = (location.protocol === "http:" || location.protocol === "https:")
+      ? nbFetchText(location.origin + "/cdn-cgi/trace", per)
+      : Promise.resolve("");
+    return trace.then(function(t){
+      var m = /(?:^|\n)loc=([A-Za-z]{2})(?:\r?\n|$)/.exec(t || "");
+      var cc = m ? nbNorm(m[1]) : "";
+      if (cc && cc !== "XX" && cc !== "T1") return cc;
+      return nbFetchText("https://api.country.is/", per + 600)
+        .then(function(j){ return nbJsonField(j, ["country", "country_code"]); });
+    }).then(function(cc){
+      if (cc && cc !== "XX" && cc !== "T1") { nbSessSet(NB_GEO_KEY, cc); return cc; }
+      nbSessSet(NB_GEO_KEY, "??");   /* remember the miss for this tab, do not re-probe */
+      return "";
+    }).catch(function(){ return ""; });
+  }
+  function nbRemember(cc){
+    cc = nbNorm(cc);
+    if (cc.length === 2) nbSet(NB_DEST_KEY, cc);
+  }
+  function nbStored(){ return nbNorm(nbGet(NB_DEST_KEY)); }
+  function nbResolve(countries, opts){
+    countries = Array.isArray(countries) ? countries : [];
+    var fallback = countries.indexOf("DE") >= 0 ? "DE" : (countries[0] || "DE");
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) {}
+    var qd = nbNorm((q && (q.get("dest") || q.get("c"))) || "");
+    if (nbValid(qd, countries)) { nbRemember(qd); return Promise.resolve(qd); }
+    var saved = nbStored();
+    if (nbValid(saved, countries)) return Promise.resolve(saved);
+    return nbDetect(opts && opts.timeoutMs).then(function(cc){
+      return nbValid(cc, countries) ? cc : fallback;
+    });
+  }
+  window.NBGeo = {
+    resolve: nbResolve,
+    remember: nbRemember,
+    stored: nbStored,
+    detect: nbDetect
+  };
+
   window.NBDelivery = {
     setCalendar:setCalendar,
     addProcessingDays:addProcessingDays,

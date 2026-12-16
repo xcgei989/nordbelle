@@ -624,6 +624,7 @@ function track(type, extra){
 document.getElementById("destSel").addEventListener("change", function(e){
   dest = e.target.value;
   currency = ccyFor(dest);
+  if (window.NBGeo) window.NBGeo.remember(dest);
   if (CATALOG) {
     renderHero(); renderFeature(); renderNewIn(); buildDestSelect();
     if (window.NBUI) window.NBUI.scan();
@@ -631,20 +632,29 @@ document.getElementById("destSel").addEventListener("change", function(e){
   track("dest_switch", { dest: dest, currency: currency });
 });
 
+/* Destination country: ?dest= → remembered manual choice → IP country → DE.
+   Shared with category.html / product.html via assets/site.js (NBGeo). */
+function resolveDest(){
+  if (window.NBGeo) return window.NBGeo.resolve(CATALOG.countries, { timeoutMs: 1200 });
+  var q = new URLSearchParams(location.search);
+  var qd = (q.get("dest") || q.get("c") || "").toUpperCase();
+  if (qd && CATALOG.countries.indexOf(qd) >= 0) return Promise.resolve(qd);
+  if (CATALOG.countries.indexOf("DE") >= 0) return Promise.resolve("DE");
+  return Promise.resolve(CATALOG.countries[0] || "DE");
+}
+
 fetch("data/catalog.json", { cache:"no-store" })
   .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(function(data){
     CATALOG = data;
     if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery);
-    var q = new URLSearchParams(location.search);
-    var qd = (q.get("dest") || "").toUpperCase();
-    if (qd && CATALOG.countries.indexOf(qd) >= 0) dest = qd;
-    else if (CATALOG.countries.indexOf("DE") >= 0) dest = "DE";
-    else dest = CATALOG.countries[0] || "DE";
-    currency = ccyFor(dest);
-    applyCopy();
-    refreshWA();
-    track("pv");
+    return resolveDest().then(function(cc){
+      dest = cc;
+      currency = ccyFor(dest);
+      applyCopy();
+      refreshWA();
+      track("pv");
+    });
   })
   .catch(function(err){
     document.getElementById("newCards").innerHTML =
