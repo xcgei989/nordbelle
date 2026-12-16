@@ -7,129 +7,49 @@
 <meta name="description" content="Trade catalogue item — price includes shipping and duties to your delivery country.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/site.css">
-<style>
-/* 详情页专用：两栏 PDP + 品牌字母占位图 */
-.pdp{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; padding:32px 0 64px; align-items:start}
-.pdp .shot{background:#fff; border:1px solid var(--line); border-radius:var(--r-md);
-  aspect-ratio:1; display:grid; place-items:center; position:relative; overflow:hidden}
-.pdp .shot span.mark{font-family:var(--serif); font-size:clamp(72px,10vw,128px); color:#E2DCD0; letter-spacing:.02em}
-.pdp .shot .pending{position:absolute; left:14px; bottom:12px; font-size:10.5px; letter-spacing:.1em;
-  text-transform:uppercase; color:var(--muted)}
-/* 有实拍图时改成竖排：大图 + 缩略图条。白底 contain 不裁切，抠好的图裁边就破相 */
-.pdp .shot.has-img{display:block; aspect-ratio:auto}
-.pdp .shot .pdp-main{width:100%; aspect-ratio:1; object-fit:contain; display:block; background:#fff}
-/* width:100% 不能省：容器继承下来的居中上下文会让 flex 块收缩成 fit-content，
-   结果缩略图条只有 332px 宽还居中，边框只画一半，看着像排版坏了。 */
-.pdp .pdp-thumbs{width:100%; display:flex; justify-content:flex-start; gap:8px; padding:10px;
-  overflow-x:auto; border-top:1px solid var(--line); background:#FCFBF8}
-.pdp .pdp-thumb{padding:0; width:56px; height:56px; flex:0 0 auto; border:1px solid var(--line);
-  border-radius:var(--r-md); background:#fff; cursor:pointer; overflow:hidden}
-.pdp .pdp-thumb img{width:100%; height:100%; object-fit:contain; display:block}
-.pdp .pdp-thumb.on{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
-.pdp .brandline{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
-.pdp h1{font-family:var(--serif); font-weight:400; font-size:clamp(26px,3vw,36px); line-height:1.15;
-  letter-spacing:-.01em; margin:0 0 8px}
-.pdp .sub{font-size:13.5px; color:var(--muted); margin:0 0 22px}
-.pdp .price{font-size:26px; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
-.pdp .pnote{font-size:12px; color:var(--muted); margin:6px 0 0}
-.pdp hr{border:0; border-top:1px solid var(--line); margin:22px 0}
-.pdp .cta-row{display:flex; gap:10px; margin:22px 0 12px; flex-wrap:wrap}
-.pdp .fine{font-size:11.5px; color:var(--muted); margin:0}
-.deliver{border:1px solid var(--line); border-radius:var(--r-sm); padding:14px 16px; margin-top:22px}
-.deliver .hd{display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em;
-  text-transform:uppercase; color:var(--muted); margin-bottom:8px}
-.deliver .hd svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6}
-.deliver .ln{font-size:13.5px; margin:0 0 4px; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
-.deliver .ln b{font-variant-numeric:tabular-nums}
-.deliver select{border:0; border-bottom:1px solid var(--line); background:none; font:inherit;
-  font-size:13.5px; padding:2px 0; color:var(--ink)}
-.deliver .dates{font-size:12.5px; color:var(--muted); margin:0; font-variant-numeric:tabular-nums}
-.spec{display:grid; grid-template-columns:auto 1fr; gap:8px 20px; font-size:13px; margin:0}
-.spec dt{color:var(--muted)}
-.spec dd{margin:0}
-.acc{border-top:1px solid var(--line); padding:14px 0}
-.acc summary{cursor:pointer; font-size:13.5px; list-style:none; display:flex; justify-content:space-between}
-.acc summary::-webkit-details-marker{display:none}
-.acc summary::after{content:"+"; color:var(--muted)}
-.acc[open] summary::after{content:"–"}
-.acc .body{font-size:13px; color:var(--ink-2); padding-top:10px; line-height:1.7}
-.related{border-top:1px solid var(--line); padding:56px 0 64px}
-.related h2{font-family:var(--serif); font-weight:400; font-size:clamp(22px,2.2vw,28px); margin:0 0 4px}
-.related p.k{font-size:13px; color:var(--muted); margin:0 0 26px}
-/* 规格选择：按 spec 键分组（Size / Colour …），每个值一个圆角按钮 */
-.pdp .skus{margin:18px 0 0}
-.pdp .sku-group{margin:0 0 12px}
-.pdp .sku-hd{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 7px}
-.pdp .sku-opts{display:flex; flex-wrap:wrap; gap:8px}
-.pdp .sku-pill{min-width:52px; padding:7px 12px; border:1px solid var(--line); border-radius:999px;
-  background:#fff; color:var(--ink); font:inherit; font-size:13px; line-height:1.2; cursor:pointer;
-  font-variant-numeric:tabular-nums}
-.pdp .sku-pill:hover:not(:disabled){border-color:var(--ink-2)}
-.pdp .sku-pill.on{border-color:var(--ink); background:var(--ink); color:#fff}
-.pdp .sku-pill:disabled{opacity:.35; cursor:not-allowed}
-.pdp .sku-code{font-size:12px; color:var(--muted); margin:2px 0 0; font-variant-numeric:tabular-nums}
-/* 主图可点开大图 */
-.pdp .shot .pdp-main{cursor:zoom-in}
-/* 详情图：每张都是完整方图，不拉伸；点击同样进大图 */
-.pdp-details{border-top:1px solid var(--line); padding:44px 0 8px}
-.pdp-details[hidden]{display:none}
-.pdp-details h2{font-family:var(--serif); font-weight:400; font-size:clamp(22px,2.2vw,28px); margin:0 0 20px}
-.detail-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px}
-.detail-shot{padding:0; border:1px solid var(--line); border-radius:var(--r-md); background:#fff;
-  overflow:hidden; cursor:zoom-in; aspect-ratio:1; display:block}
-.detail-shot img{width:100%; height:100%; object-fit:contain; display:block}
-/* 大图遮罩：点图打开，再点任意处（或按 Esc）关闭 */
-.lightbox{position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
-  padding:24px; background:rgba(20,18,15,.88); cursor:zoom-out}
-.lightbox[hidden]{display:none}
-.lightbox img{max-width:min(94vw,1100px); max-height:92vh; width:auto; height:auto; object-fit:contain;
-  background:#fff; border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.45); cursor:zoom-out}
-.lightbox .lb-close{position:absolute; top:14px; right:18px; width:40px; height:40px; border:0;
-  border-radius:50%; background:rgba(255,255,255,.92); color:#1b1b1b; font-size:22px; line-height:1;
-  cursor:pointer}
-@media (max-width:900px){
-  .pdp{grid-template-columns:1fr; gap:28px; padding-top:16px}
-}
-</style>
 </head>
 <body>
 
-<div class="topbar">
+<div class="util">
   <div class="wrap">
-    <p data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</p>
-    <div class="right">
-      <span class="dest">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
-        <select id="destSel" aria-label="Deliver to"></select>
-      </span>
-      <!-- 币种不设手选：由目的国唯一决定（US→USD、GB→GBP、其余→EUR） -->
-    </div>
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</span></span>
+    <label class="udest">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+      <select id="destSel" aria-label="Deliver to"></select>
+      <span class="ccy" id="destCcy">EUR</span>
+    </label>
   </div>
 </div>
 
-<header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="index.html">Nordbelle<span data-i18n="brandSub">Selected Labels</span></a>
-    <nav class="nav" id="mainNav" aria-label="Main"></nav>
-    <div class="head-tools">
-      <a class="icon-btn wa" id="waHead" href="#" aria-label="WhatsApp">
-        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+<header class="site-head" id="siteHead">
+  <div class="wrap mast">
+    <a class="logo" href="index.html"><i>N</i>Nordbelle</a>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="qInput" type="search" placeholder="Search pieces, labels or product types…" aria-label="Search">
+    </form>
+    <div class="head-actions">
+      <a class="btn btn-soft btn-sm" id="waHead" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+        <span data-i18n="headWa">WhatsApp</span>
       </a>
+      <a class="btn btn-blue btn-sm browse-head" href="category.html" data-i18n="headBrowse">Browse catalogue</a>
     </div>
   </div>
+  <nav class="rail" aria-label="Categories"><div class="wrap" id="catRail"></div></nav>
 </header>
 
 <div class="wrap">
-  <ol id="crumbs" style="list-style:none;display:flex;gap:8px;padding:18px 0 0;margin:0;
-      font-size:12px;color:var(--muted);flex-wrap:wrap"></ol>
+  <nav class="crumbs" aria-label="Breadcrumb"><ol id="crumbs"></ol></nav>
 </div>
 
 <main class="wrap">
   <div class="pdp">
-    <!-- 没有实拍图：用品牌字母占位，不塞品类不符的图 -->
-    <div class="shot" id="pdpShot">
-      <span class="mark" id="pdpMark">—</span>
-      <span class="pending" data-i18n="pending">Photography pending</span>
+    <div class="gallery">
+      <div class="shot" id="pdpShot">
+        <span class="mark" id="pdpMark">—</span>
+        <span class="pending" data-i18n="pending">Photography pending</span>
+      </div>
     </div>
 
     <div class="info">
@@ -141,8 +61,6 @@
       <p class="pnote" id="pNote"></p>
 
       <div class="skus" id="pdpSkus" hidden></div>
-
-      <hr>
 
       <div class="deliver">
         <div class="hd">
@@ -159,7 +77,7 @@
       </div>
 
       <div class="cta-row">
-        <a class="btn btn-primary" id="waMain" href="#">
+        <a class="btn btn-blue btn-primary" id="waMain" href="#">
           <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm5.1 13.6c-.2.6-1.2 1.2-2 1.3-.5.1-1.2 0-2.5-.6a11 11 0 0 1-4.4-4.2c-.6-1-.9-1.8-.8-2.5.1-.7.6-1.5 1.1-1.8.3-.2.7-.1.9.2l.9 1.5c.1.3.1.5-.1.8l-.4.5c-.2.2-.2.4 0 .7.5.8 1.3 1.6 2.1 2.1.3.2.5.2.7 0l.5-.5c.2-.2.5-.3.8-.1l1.5.9c.4.2.4.6.2 1z"/></svg>
           <span data-i18n="cta">Enquire on WhatsApp</span>
         </a>
@@ -168,9 +86,7 @@
 
       <details class="acc" open>
         <summary><span data-i18n="acc1">Details</span></summary>
-        <div class="body">
-          <dl class="spec" id="spec"></dl>
-        </div>
+        <div class="body"><dl class="spec" id="spec"></dl></div>
       </details>
       <details class="acc">
         <summary><span data-i18n="acc2">Shipping &amp; duties</span></summary>
@@ -195,27 +111,33 @@
   </section>
 </main>
 
-<footer>
+<footer class="footer">
   <div class="wrap">
-    <div class="bottom" style="display:flex;justify-content:space-between;padding:22px 0;
-         border-top:1px solid var(--line);font-size:12px;color:var(--muted)">
+    <div class="bottom" style="margin-top:0">
       <span>© 2026 Nordbelle</span>
-      <span data-i18n="footNote">Presentation site · no online payment</span>
+      <span class="lang" data-i18n="footNote">Presentation site · no online payment</span>
     </div>
   </div>
 </footer>
 
-<!-- 点击图片放大的遮罩层：点图打开，再点一下（或按 Esc）关闭 -->
+<div class="mbar">
+  <a class="btn btn-soft" href="index.html" data-i18n="headHome">Home</a>
+  <a class="btn btn-blue" id="waMobile" href="#">
+    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+    <span data-i18n="ctaShort">Ask on WhatsApp</span>
+  </a>
+</div>
+
+<!-- click/tap image to enlarge; click anywhere or press Esc to close -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged image">
   <img id="lbImg" alt="">
   <button class="lb-close" id="lbClose" type="button" aria-label="Close">&times;</button>
 </div>
 
+<script src="assets/site.js" defer></script>
 <script>
 var CATALOG = null, PRODUCT = null;
 var WA_NUMBER = "447743059068";
-/* 不要在这里加备货天数：catalog.json 的 eta 是 db.transit_for() 的 eta_min/max，
-   已经含 dispatch_days（干线 + 备货）。前端再加一次就会把 9–12 天说成 12–15 天。 */
 var lang = "en", currency = "EUR", dest = "DE";
 var baseline = {};
 
@@ -223,8 +145,10 @@ document.querySelectorAll("[data-i18n]").forEach(function(el){ baseline[el.datas
 
 var DICT = {
   en:{
+    utilB:"Duties included",
     topbar:"Prices include shipping &amp; duties · Delivery from 7 days",
-    brandSub:"Selected Labels", navAll:"Shop all",
+    headWa:"WhatsApp", headBrowse:"Browse catalogue", headHome:"Home",
+    ctaShort:"Ask on WhatsApp",
     pending:"Photography pending",
     delTitle:"Estimated delivery", delDaysWord:"days", delTo:"to",
     cta:"Enquire on WhatsApp",
@@ -238,7 +162,9 @@ var DICT = {
     shipBody:"Quoted per destination country and weight band, consolidated and tracked. Import VAT and duty are already inside the price — nothing is collected on delivery.",
     etaPrefix:"Arrives approx. ", items:"items",
     footNote:"Presentation site · no online payment",
-    noProd:"Product not found", noProdS:"This reference is not in the current catalogue."
+    noProd:"Product not found", noProdS:"This reference is not in the current catalogue.",
+    searchPh:"Search pieces, labels or product types…", navAll:"Shop all",
+    dutiesIncl:"duties included"
   }
 };
 
@@ -248,19 +174,13 @@ function t(key, fallback){
   if (fallback != null) return fallback;
   return baseline[key] != null ? baseline[key] : key;
 }
-/* 币种跟着目的国走：美国必须看到美元，英国必须看到英镑 */
 var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
 function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
-/* catalog.json 的 price[dest] 已经是目的国币种金额（发布时按 GBP/USD/EUR
-   各自汇率算好，与工作台定价体检同一口径），这里只做格式化，不再乘固定汇率。 */
 function money(v){
-  var dec = currency === "EUR" ? 0 : 2;   // 欧元是整数价，不用补 .00
+  var dec = currency === "EUR" ? 0 : 2;
   return new Intl.NumberFormat("en-IE",
-    { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec })
-    .format(v);
+    { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
 }
-/* 售价区间：同一件货的几个尺码进货价不同，按各自成本算出来的售价就不同，
-   所以显示「€28 – €33」而不是一个数。上下沿相等（大多数商品）只显示一个价。 */
 function priceLabel(lo, hi){
   if (lo == null) return "—";
   if (hi == null || hi === lo) return money(lo);
@@ -280,7 +200,6 @@ function catName(c){ return c.name.en || c.name; }
 function cName(cc){ return (CATALOG.cname[cc] || {}).en || cc; }
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
-/* 二级 → 一级 */
 function parentOf(slug){
   var hit = null;
   CATALOG.tree.forEach(function(top){
@@ -297,17 +216,27 @@ function findCat(slug){
   });
   return found;
 }
+function topOf(slug){
+  return CATALOG.tree.find(function(top){
+    return top.slug === slug || top.children.some(function(c){ return c.slug === slug; });
+  }) || null;
+}
+function totalCount(){ return (CATALOG.products || []).length; }
 
-function renderNav(){
-  var nav = document.getElementById("mainNav");
-  nav.innerHTML = "";
-  var all = el("a", null, t("navAll", "Shop all"));
+function renderRail(){
+  var rail = document.getElementById("catRail");
+  if (!rail || !CATALOG) return;
+  rail.innerHTML = "";
+  var activeTop = PRODUCT ? topOf(PRODUCT.cat) : null;
+  var all = el("a");
   all.href = "category.html";
-  nav.appendChild(all);
+  all.innerHTML = t("navAll", "Shop all") + " <b>" + totalCount() + "</b>";
+  rail.appendChild(all);
   CATALOG.tree.forEach(function(top){
-    var a = el("a", null, catName(top));
+    var a = el("a", activeTop && activeTop.slug === top.slug ? "on" : null);
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
-    nav.appendChild(a);
+    a.innerHTML = catName(top) + " <b>" + (top.n || 0) + "</b>";
+    rail.appendChild(a);
   });
 }
 
@@ -316,11 +245,11 @@ function renderCrumbs(){
   ol.innerHTML = "";
   function li(txt, href){
     var n = el("li");
-    if (href) { var a = el("a", null, txt); a.href = href; a.style.color = "inherit"; n.appendChild(a); }
+    if (href) { var a = el("a", null, txt); a.href = href; n.appendChild(a); }
     else n.textContent = txt;
     ol.appendChild(n);
   }
-  li("Home", "index.html"); ol.appendChild(el("li", null, "/"));
+  li(t("headHome", "Home"), "index.html"); ol.appendChild(el("li", null, "/"));
   var top = parentOf(PRODUCT.cat);
   if (top) {
     li(catName(top), "category.html?cat=" + encodeURIComponent(top.slug));
@@ -334,7 +263,7 @@ function renderCrumbs(){
   ol.appendChild(el("li", null, PRODUCT.name[lang] || PRODUCT.name.en));
 }
 
-/* 点击放大：点图打开遮罩，再点任意处或按 Esc 关闭 */
+/* Click to zoom: open overlay, click anywhere or Esc to close */
 var LB = document.getElementById("lightbox");
 var LB_IMG = document.getElementById("lbImg");
 function openLightbox(src, alt){
@@ -352,11 +281,9 @@ function closeLightbox(){
 }
 LB.addEventListener("click", closeLightbox);
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeLightbox(); });
+document.getElementById("lbClose").addEventListener("click", function(e){ e.stopPropagation(); closeLightbox(); });
 
-/* 画廊只在商品换掉时重建一次。renderProduct() 切语言/币种/目的国都会重跑，
-   如果画廊也跟着重渲染，用户刚点开的第 4 张图会被打回第 1 张。 */
 var galleryFor = null;
-/* 有图时画廊与语言无关（只跟商品走）；无图时的占位文案要跟着语言变 */
 function galleryKey(){
   return PRODUCT.id + ((PRODUCT.photos || []).length ? "" : "|" + lang);
 }
@@ -366,7 +293,6 @@ function renderGallery(){
   var alt = PRODUCT.name[lang] || PRODUCT.name.en;
 
   if (!photos.length) {
-    /* 无实拍图：保留字母占位块，绝不拿品类不符的图凑数 */
     shot.className = "shot";
     shot.innerHTML = "";
     shot.appendChild(el("span", "mark", (PRODUCT.brandName || "?").charAt(0)));
@@ -387,8 +313,6 @@ function renderGallery(){
   function pick(i){
     var p = photos[i];
     cur = i;
-    /* 大图必须用全尺寸 p.f（800px）：以前用 p.t（400 缩略图）拉到大图位，线上就是糊的。
-       大图缺了才退缩略图，再坏就不硬撑——宁可显示白底也不显示碎图标 */
     main.onerror = function(){ main.onerror = null; main.src = p.t || ""; };
     main.src = p.f || p.t;
     btns.forEach(function(b, j){ b.classList.toggle("on", j === i); });
@@ -417,8 +341,6 @@ function renderGallery(){
 
 var skusFor = null, detailsFor = null;
 
-/* SKU 规格：按 spec 的键分组（Size / Colour …），每个取值一个按钮。
-   同一组内多键（颜色 × 尺码）时，没有对应变体的组合置灰不可选。 */
 function renderSkus(){
   if (skusFor === PRODUCT.id) return;
   skusFor = PRODUCT.id;
@@ -433,9 +355,7 @@ function renderSkus(){
 
   var picked = {};
   var firstSpec = skus[0].spec || {};
-  keys.forEach(function(k){
-    picked[k] = firstSpec[k] != null ? String(firstSpec[k]) : null;
-  });
+  keys.forEach(function(k){ picked[k] = firstSpec[k] != null ? String(firstSpec[k]) : null; });
   var groups = {};
 
   function valOf(s, k){
@@ -487,7 +407,7 @@ function renderSkus(){
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function(){ picked[k] = v; refresh(); });
       row.appendChild(b);
-      groups[k].push({val: v, btn: b});
+      groups[k].push({ val: v, btn: b });
     });
     grp.appendChild(row);
     box.appendChild(grp);
@@ -497,7 +417,6 @@ function renderSkus(){
   box.hidden = false;
 }
 
-/* 详情图：逐张铺开，点击进大图（不再被截掉、也不需要二次加载） */
 function renderDetails(){
   if (detailsFor === PRODUCT.id) return;
   detailsFor = PRODUCT.id;
@@ -555,7 +474,6 @@ function renderProduct(){
     document.getElementById("etaDates").textContent = "";
   }
 
-  /* 规格只用真实字段，不编尺寸 */
   var spec = document.getElementById("spec");
   spec.innerHTML = "";
   function row(k, v){
@@ -576,24 +494,19 @@ function renderProduct(){
 }
 
 function card(p){
-  var a = el("article", "pcard");
-  var shot = el("a", "shot");
-  shot.href = "product.html?id=" + encodeURIComponent(p.id);
+  var a = el("a", "pcard");
+  a.href = "product.html?id=" + encodeURIComponent(p.id);
+  var shot = el("div", "shot");
   var ph = el("div", "ph");
   if (p.img) {
     var im = el("img");
     im.src = p.img;
     im.alt = p.name[lang] || p.name.en;
     im.loading = "lazy";
-    ph.className = "ph has-img";
-    im.onerror = function(){
-      ph.className = "ph";
-      im.remove();
-      ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
-    };
+    im.onerror = function(){ im.remove(); ph.appendChild(el("span", null, (p.brandName || "N").charAt(0))); };
     ph.appendChild(im);
   } else {
-    ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+    ph.appendChild(el("span", null, (p.brandName || "N").charAt(0)));
   }
   shot.appendChild(ph); a.appendChild(shot);
 
@@ -601,13 +514,17 @@ function card(p){
   body.appendChild(el("div", "bname", p.brandName || ""));
   body.appendChild(el("h3", null, p.name[lang] || p.name.en));
   body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en || ""));
-  var pr = p.price[dest];
-  body.appendChild(el("div", "price", priceLabel(pr, (p.priceHi || {})[dest])));
+  var foot = el("div", "foot");
+  var price = el("div", "price");
+  price.innerHTML = priceLabel(p.price[dest], (p.priceHi || {})[dest]) +
+    "<small>" + t("dutiesIncl", "duties included") + "</small>";
+  foot.appendChild(price);
+  foot.appendChild(el("span", "add", "View"));
+  body.appendChild(foot);
   a.appendChild(body);
   return a;
 }
 
-/* 同类目其他商品：让「点进短袖 → 看到其他品牌的短袖」在详情页也闭环 */
 function renderRelated(){
   var parent = parentOf(PRODUCT.cat);
   var scope = {};
@@ -638,6 +555,8 @@ function buildDestSelect(){
     if (cc === dest) o.selected = true;
     sel.appendChild(o);
   });
+  var ccy = document.getElementById("destCcy");
+  if (ccy) ccy.textContent = currency;
 }
 
 function applyCopy(){
@@ -646,9 +565,11 @@ function applyCopy(){
     var val = t(node.dataset.i18n, baseline[node.dataset.i18n]);
     if (val != null) node.innerHTML = val;
   });
+  var qi = document.getElementById("qInput");
+  if (qi) qi.placeholder = t("searchPh", qi.placeholder);
   if (CATALOG && PRODUCT) {
     buildDestSelect();
-    renderNav();
+    renderRail();
     renderProduct();
     renderRelated();
   }
@@ -661,26 +582,27 @@ function refreshWA(){
   var ref = PRODUCT.ref || PRODUCT.id.toUpperCase();
   var msg = "Hi! I'd like to ask about " + name + " (" + ref + ") shipped to " + cName(dest) + ".";
   var link = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
-  ["waHead","waMain"].forEach(function(id){
+  ["waHead","waMain","waMobile"].forEach(function(id){
     var n = document.getElementById(id);
-    if (n) n.setAttribute("href", link);
+    if (n) { n.setAttribute("href", link); n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener"); }
   });
 }
 
 document.getElementById("destSel").addEventListener("change", function(e){
   dest = e.target.value;
-  currency = ccyFor(dest);          // 币种跟随国家，不手选
-  if (PRODUCT) { renderProduct(); renderRelated(); refreshWA(); }
+  currency = ccyFor(dest);
+  if (PRODUCT) { buildDestSelect(); renderProduct(); renderRelated(); refreshWA(); }
 });
 document.getElementById("delCountry").addEventListener("change", function(e){
   dest = e.target.value;
   currency = ccyFor(dest);
   document.getElementById("destSel").value = dest;
+  buildDestSelect();
   renderProduct(); renderRelated(); refreshWA();
 });
 
 fetch("data/catalog.json", { cache:"no-store" })
-  .then(function(r){ return r.json(); })
+  .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(function(data){
     CATALOG = data;
     var q = new URLSearchParams(location.search);
@@ -689,11 +611,12 @@ fetch("data/catalog.json", { cache:"no-store" })
 
     var qd = (q.get("dest") || "").toUpperCase();
     if (qd && CATALOG.countries.indexOf(qd) >= 0) dest = qd;
+    else dest = "DE";
     currency = ccyFor(dest);
 
     if (!PRODUCT) {
       document.querySelector(".pdp").innerHTML =
-        '<div class="empty"><b>' + t("noProd", "Product not found") + '</b>' +
+        '<div class="empty" style="grid-column:1/-1"><b>' + t("noProd", "Product not found") + '</b>' +
         t("noProdS", "") + '</div>';
       return;
     }
@@ -701,7 +624,7 @@ fetch("data/catalog.json", { cache:"no-store" })
   })
   .catch(function(err){
     document.querySelector(".pdp").innerHTML =
-      '<div class="empty"><b>Catalogue failed to load</b>' +
+      '<div class="empty" style="grid-column:1/-1"><b>Catalogue failed to load</b>' +
       'data/catalog.json is missing. Run tools/export_catalog.py.</div>';
     console.error(err);
   });

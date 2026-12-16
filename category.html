@@ -7,120 +7,36 @@
 <meta name="description" content="Browse by product type, then by brand. Prices are calculated per destination country with shipping and duties included.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/site.css">
-<style>
-.crumbs{font-size:12.5px; color:var(--muted); padding:22px 0 0}
-.crumbs ol{display:flex; gap:8px; list-style:none; margin:0; padding:0; flex-wrap:wrap}
-.crumbs a:hover{color:var(--ink)}
-
-.listing{padding:26px 0 72px}
-.listing-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:34px;
-  padding-bottom:22px; border-bottom:1px solid var(--line)}
-.listing-head h1{font-family:var(--serif); font-weight:400; font-size:clamp(28px,3vw,38px);
-  letter-spacing:-.02em; margin:0 0 8px}
-.listing-head p{margin:0; font-size:13.5px; color:var(--muted); max-width:56ch}
-.sort{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); white-space:nowrap}
-.sort select{border:1px solid var(--line); background:var(--surface); border-radius:var(--r-sm);
-  padding:8px 10px; font:inherit; font-size:12.5px; color:var(--ink); cursor:pointer}
-
-.lay{display:grid; grid-template-columns:228px 1fr; gap:48px; align-items:start}
-
-/* 筛选栏 */
-.filters{position:sticky; top:96px}
-.fgroup{padding:0 0 22px; margin-bottom:22px; border-bottom:1px solid var(--line)}
-.fgroup:last-child{border-bottom:0}
-.fgroup h4{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);
-  margin:0 0 13px; font-weight:600}
-.fgroup label{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--ink-2);
-  padding:5px 0; cursor:pointer}
-.fgroup label:hover{color:var(--ink)}
-.fgroup input{accent-color:var(--accent); width:14px; height:14px; margin:0; flex:none}
-.fgroup .n{margin-left:auto; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
-.fgroup .sub{padding-left:20px; border-left:1px solid var(--line); margin-left:6px}
-.fgroup .sub label{font-size:12.5px}
-
-/* 品牌：奢侈品用小字母间距排，视觉上跟普通筛选区分开 */
-.brandlist label{letter-spacing:.02em}
-.brandlist .tier{font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
-  margin:14px 0 4px; font-weight:600}
-.brandlist .tier:first-child{margin-top:0}
-.brandlist .tier[hidden]{display:none}
-
-.clear{font-size:11.5px; color:var(--muted); background:none; border:0; padding:0; cursor:pointer;
-  text-decoration:underline; text-underline-offset:2px}
-.clear:hover{color:var(--ink)}
-
-/* 网格 */
-.grid-head{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px;
-  font-size:12.5px; color:var(--muted); flex-wrap:wrap}
-.grid-head b{color:var(--ink); font-weight:600}
-.list-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:26px}
-
-/* 商品卡 */
-.pcard{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
-  overflow:hidden; display:flex; flex-direction:column; transition:border-color var(--dur), transform var(--dur)}
-.pcard:hover{border-color:var(--ink); transform:translateY(-2px)}
-.pcard .shot{display:block; aspect-ratio:1; background:#fff; position:relative; overflow:hidden}
-.pcard .shot img{width:100%; height:100%; object-fit:cover; display:block}
-/* 没有实拍图时用品牌字母占位，比塞一张品类不符的图更诚实 */
-.ph{width:100%; height:100%; display:grid; place-items:center; background:#fff;
-  border-bottom:1px solid var(--line)}
-.ph span{font-family:var(--serif); font-size:clamp(34px,4vw,46px); color:#D8D3C8; letter-spacing:.02em}
-.pcard .body{padding:14px 15px 16px; display:flex; flex-direction:column; gap:5px}
-.pcard .bname{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
-.pcard h3{font-family:var(--serif); font-weight:400; font-size:15.5px; line-height:1.3; margin:0;
-  letter-spacing:-.01em}
-.pcard .meta{font-size:12px; color:var(--muted); margin:0}
-.pcard .price{margin-top:6px; font-size:14px; font-variant-numeric:tabular-nums}
-.pcard .eta{font-size:11.5px; color:var(--muted); margin:0}
-
-.empty{padding:64px 0; text-align:center; color:var(--muted); font-size:13.5px}
-.empty b{display:block; color:var(--ink); font-family:var(--serif); font-size:20px; font-weight:400;
-  margin-bottom:8px}
-
-@media (max-width:1024px){
-  .lay{grid-template-columns:1fr; gap:28px}
-  .filters{position:static; display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
-  .fgroup{border-bottom:0; padding-bottom:0; margin-bottom:0}
-  .list-cards{grid-template-columns:repeat(2,1fr)}
-}
-@media (max-width:720px){
-  .filters{grid-template-columns:1fr}
-  .list-cards{grid-template-columns:1fr 1fr; gap:14px}
-  .listing-head{flex-direction:column; align-items:flex-start; gap:14px}
-}
-</style>
 </head>
 <body>
 
-<div class="topbar">
+<div class="util">
   <div class="wrap">
-    <p data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</p>
-    <div class="right">
-      <span class="dest">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
-        <select id="destSel" aria-label="Deliver to"></select>
-      </span>
-      <!-- 币种不设手选：由目的国唯一决定（US→USD、GB→GBP、其余→EUR） -->
-    </div>
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</span></span>
+    <label class="udest">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+      <select id="destSel" aria-label="Deliver to"></select>
+      <span class="ccy" id="destCcy">EUR</span>
+    </label>
   </div>
 </div>
 
-<header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="index.html">Nordbelle<span data-i18n="brandSub">Curated Labels</span></a>
-    <nav class="nav" id="mainNav" aria-label="Main"></nav>
-    <div class="head-tools">
-      <button class="icon-btn" aria-label="Search">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <a class="icon-btn wa" id="waHead" href="#" aria-label="WhatsApp">
-        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+<header class="site-head" id="siteHead">
+  <div class="wrap mast">
+    <a class="logo" href="index.html"><i>N</i>Nordbelle</a>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="qInput" type="search" placeholder="Search pieces, labels or product types…" aria-label="Search">
+    </form>
+    <div class="head-actions">
+      <a class="btn btn-soft btn-sm" id="waHead" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+        <span data-i18n="headWa">WhatsApp</span>
       </a>
-      <button class="icon-btn menu-btn" aria-label="Menu">
-        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
+      <a class="btn btn-blue btn-sm browse-head" href="index.html" data-i18n="headHome">Home</a>
     </div>
   </div>
+  <nav class="rail" aria-label="Categories"><div class="wrap" id="catRail"></div></nav>
 </header>
 
 <div class="wrap">
@@ -138,8 +54,6 @@
     <div class="listing-head">
       <div>
         <h1 id="listTitle">Shop all</h1>
-        <!-- 这两处由 renderList() 按当前类目/国家动态生成，不能挂 data-i18n，
-             否则 applyCopy() 会用静态默认值把它们盖回去 -->
         <p id="listSub">Browse by product type, then narrow by brand.</p>
       </div>
       <label class="sort">
@@ -152,8 +66,12 @@
       </label>
     </div>
 
+    <button class="f-toggle" id="fToggle" type="button" aria-expanded="false" aria-controls="filters">
+      <span data-i18n="fTitle">Filters</span><i aria-hidden="true"></i>
+    </button>
+
     <div class="lay">
-      <aside class="filters" aria-label="Filters">
+      <aside class="filters" id="filters" aria-label="Filters">
         <div class="fgroup">
           <h4 data-i18n="fCat">Product type</h4>
           <div id="catTree"></div>
@@ -173,9 +91,7 @@
           <span id="countNote">—</span>
           <span id="destNote">Prices for Germany · change country above</span>
         </div>
-        <div class="grid list-cards" id="cards"></div>
-        <!-- 这两句的文案由 renderGrid() 按「类目本身没货 / 被筛选筛空」分别写入，
-             所以不能挂 data-i18n，否则 applyCopy() 会把它们统一刷回同一句 -->
+        <div class="list-cards" id="cards"></div>
         <div class="empty" id="empty" hidden>
           <b>Nothing here yet</b>
           <span>Try another product type or clear the brand filter.</span>
@@ -187,66 +103,64 @@
 
 <footer class="footer">
   <div class="wrap">
-    <div class="bottom">
-      <p data-i18n="footNote">Presentation site · no online payment</p>
-      <p>© 2026 Nordbelle</p>
+    <div class="bottom" style="margin-top:0;border-top:0;padding:22px 0 24px">
+      <span>© 2026 Nordbelle</span>
+      <span class="lang" data-i18n="footNote">Presentation site · no online payment</span>
     </div>
   </div>
 </footer>
 
+<div class="mbar">
+  <a class="btn btn-soft" href="index.html" data-i18n="headHome">Home</a>
+  <a class="btn btn-blue" id="waMobile" href="#">
+    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+    <span data-i18n="ctaWa">Chat on WhatsApp</span>
+  </a>
+</div>
+
+<script src="assets/site.js" defer></script>
 <script>
 var WA_NUMBER = "447743059068";
-/* 不要在这里加备货天数：catalog.json 的 eta 已含 dispatch_days，再加一次就是重复计算 */
-
-/* 国家显示名统一由 data/catalog.json 的 cname 提供（export_catalog.py 单一来源），
-   这里只留一个空壳，等 CATALOG 载入后填充，避免两处各维护 32 国名单 */
 var CNAME = {};
 
 var DICT = { en:{
-  topbar:"Prices include shipping &amp; duties · delivery from 7 days",
-  brandSub:"Selected labels", crumbHome:"Home",
-  "nav.all":"Shop all",
+  utilB:"Duties included",
+  topbar:"Prices include shipping &amp; duties · Delivery from 7 days",
+  headWa:"WhatsApp", headHome:"Home", ctaWa:"Chat on WhatsApp",
+  searchPh:"Search pieces, labels or product types…",
+  crumbHome:"Home", "nav.all":"Shop all",
   listSub:"Browse by product type, then narrow by brand.",
-  sortLabel:"Sort", sortNew:"Newest first", sortLow:"Price: low to high",
-  sortHigh:"Price: high to low",
-  fCat:"Product type", fBrand:"Brand", fPrice:"Price",
+  sortLabel:"Sort", sortNew:"Newest first", sortLow:"Price: low to high", sortHigh:"Price: high to low",
+  fTitle:"Filters", fCat:"Product type", fBrand:"Brand", fPrice:"Price",
   pbAll:"All prices", pb1:"Under €100", pb2:"€100 – €500", pb3:"Over €500",
   destNote:"Prices for Germany · change country above",
   tierLuxury:"Luxury", tierPremium:"Premium", tierSport:"Sport", tierOther:"Other",
   items:"items", brandsN:"brands",
   emptyT:"Nothing here yet", emptyS:"Pick another product type or clear the brand filter.",
-  soonT:"This range lands soon",
-  soonS:"Nothing is live here yet. The first drop will show up in this spot.",
-  soonSub:"First drop coming soon.",
-  filteredSub:"No matches for the filters you picked.",
+  soonT:"This range lands soon", soonS:"Nothing is live here yet. The first drop will show up in this spot.",
+  soonSub:"First drop coming soon.", filteredSub:"No matches for the filters you picked.",
+  searchSub:"No pieces match your search.", queryLabel:"Search",
+  clearSearch:"Clear search", clearBrands:"Clear brand filter",
   footNote:"Presentation site · no online payment"
 }};
 
 var lang = "en", currency = "EUR", dest = "DE";
 var CATALOG = null;
-var state = { cat: null, brands: [], price: 0, sort: "new" };
+var state = { cat:null, brands:[], price:0, sort:"new", q:"" };
 var baseline = {};
 
-/* 币种跟着目的国走：美国必须看到美元，英国必须看到英镑 */
 var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
 function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
 
-/* ---------------- 基础工具 ---------------- */
 function t(key, fallback){
   var d = DICT.en || {};
   return d[key] != null ? d[key] : (fallback != null ? fallback : key);
 }
-/* catalog.json 的 price[dest] 已经是目的国币种金额（发布时按 GBP/USD/EUR
-   各自汇率算好，与工作台定价体检同一口径），这里只做格式化，不再乘固定汇率。 */
 function money(v){
-  /* 欧元价已经是整数（后端四舍五入取整），再补两位小数反而像没改；
-     美元/英镑带分。 */
   var dec = currency === "EUR" ? 0 : 2;
   return new Intl.NumberFormat("en-IE",
     { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
 }
-/* 售价区间：几个尺码进货价不同，按各自成本算出来的售价就不同，
-   显示「€28 – €33」。上下沿相等（大多数商品）只显示一个价。 */
 function priceLabel(lo, hi){
   if (lo == null) return "—";
   if (hi == null || hi === lo) return money(lo);
@@ -262,54 +176,60 @@ function el(tag, cls, txt){
   if (txt != null) n.textContent = txt;
   return n;
 }
-
-/* 英文 1 item / 2 items */
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 function catName(c){ return c.name.en || c.name; }
+function cName(cc){ return (CNAME[cc] || {}).en || cc; }
 
-/* 找出某类目下的全部二级 slug（点一级类目时要把子类目商品一起列出来） */
 function scopeSlugs(slug){
   if (!slug) return null;
   var top = CATALOG.tree.find(function(x){ return x.slug === slug; });
   if (top) return [slug].concat(top.children.map(function(c){ return c.slug; }));
   return [slug];
 }
+function topCount(top){
+  if (top.n != null) return top.n;
+  return scopeSlugs(top.slug).reduce(function(s, slug){ return s + (CATALOG.counts[slug] || 0); }, 0);
+}
+function totalCount(){
+  return (CATALOG.products || []).length;
+}
 
-/* ---------------- 状态与 URL ---------------- */
+/* ---------------- state & URL ---------------- */
 function readURL(){
   var q = new URLSearchParams(location.search);
   state.cat = q.get("cat") || null;
   state.brands = (q.get("brand") || "").split(",").filter(Boolean);
   state.price = parseInt(q.get("price") || "0", 10) || 0;
   state.sort = q.get("sort") || "new";
+  state.q = (q.get("q") || "").trim();
 }
 function writeURL(){
-  var q = new URLSearchParams();
-  if (state.cat) q.set("cat", state.cat);
-  if (state.brands.length) q.set("brand", state.brands.join(","));
-  if (state.price) q.set("price", String(state.price));
-  if (state.sort !== "new") q.set("sort", state.sort);
-  var s = q.toString();
+  var p = new URLSearchParams();
+  if (state.cat) p.set("cat", state.cat);
+  if (state.brands.length) p.set("brand", state.brands.join(","));
+  if (state.price) p.set("price", String(state.price));
+  if (state.sort !== "new") p.set("sort", state.sort);
+  if (state.q) p.set("q", state.q);
+  var s = p.toString();
   history.replaceState(null, "", s ? "?" + s : location.pathname);
 }
 
-/* ---------------- 渲染：导航 ---------------- */
-function renderNav(){
-  var nav = document.getElementById("mainNav");
-  nav.innerHTML = "";
-  var all = el("a", null, t("nav.all", "Shop all"));
+/* ---------------- navigation & crumbs ---------------- */
+function renderRail(){
+  var rail = document.getElementById("catRail");
+  rail.innerHTML = "";
+  var allSlug = !state.cat;
+  var all = el("a", allSlug ? "on" : null);
   all.href = "category.html";
-  if (!state.cat) all.setAttribute("aria-current", "page");
-  nav.appendChild(all);
-
+  all.innerHTML = t("nav.all", "Shop all") + " <b>" + totalCount() + "</b>";
+  rail.appendChild(all);
   CATALOG.tree.forEach(function(top){
-    var a = el("a", null, catName(top));
+    var sub = top.children.some(function(c){ return c.slug === state.cat; });
+    var active = state.cat === top.slug || sub;
+    var a = el("a", active ? "on" : null);
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
-    if (state.cat === top.slug ||
-        top.children.some(function(c){ return c.slug === state.cat; })) {
-      a.setAttribute("aria-current", "page");
-    }
-    nav.appendChild(a);
+    a.innerHTML = catName(top) + " <b>" + topCount(top) + "</b>";
+    rail.appendChild(a);
   });
 }
 
@@ -319,11 +239,10 @@ function renderCrumbs(){
   var home = el("li"); var ha = el("a", null, t("crumbHome", "Home"));
   ha.href = "index.html"; home.appendChild(ha); ol.appendChild(home);
 
-  var allLi = el("li"); var sep1 = el("span", null, "/");
-  var allA = el("a", null, t("nav.all", "Shop all"));
+  ol.appendChild(el("li", null, "/"));
+  var allLi = el("li"); var allA = el("a", null, t("nav.all", "Shop all"));
   allA.href = "category.html";
-  ol.appendChild(el("li", null, "/")); ol.appendChild(allLi);
-  allLi.appendChild(allA);
+  allLi.appendChild(allA); ol.appendChild(allLi);
 
   if (!state.cat) return;
   var top = CATALOG.tree.find(function(x){ return x.slug === state.cat; });
@@ -347,7 +266,7 @@ function renderCrumbs(){
   ol.appendChild(cli);
 }
 
-/* ---------------- 渲染：筛选 ---------------- */
+/* ---------------- filters ---------------- */
 function renderCatTree(){
   var box = document.getElementById("catTree");
   box.innerHTML = "";
@@ -355,21 +274,18 @@ function renderCatTree(){
   var allLab = el("label");
   var allIn = document.createElement("input");
   allIn.type = "radio"; allIn.name = "cat"; allIn.checked = !state.cat;
-  allIn.addEventListener("change", function(){ state.cat = null; state.brands = []; sync(); });
+  allIn.addEventListener("change", function(){ state.cat = null; state.brands = []; state.q = ""; sync(); });
   allLab.appendChild(allIn);
   allLab.appendChild(el("span", null, t("nav.all", "Shop all")));
   box.appendChild(allLab);
 
   CATALOG.tree.forEach(function(top){
-    var total = scopeSlugs(top.slug).reduce(function(s, slug){
-      return s + (CATALOG.counts[slug] || 0);
-    }, 0);
-
+    var total = topCount(top);
     var lab = el("label");
     var inp = document.createElement("input");
     inp.type = "radio"; inp.name = "cat"; inp.checked = state.cat === top.slug;
     inp.addEventListener("change", function(){
-      state.cat = top.slug; state.brands = []; sync();
+      state.cat = top.slug; state.brands = []; state.q = ""; sync();
     });
     lab.appendChild(inp);
     lab.appendChild(el("span", null, catName(top)));
@@ -379,12 +295,12 @@ function renderCatTree(){
     var sub = el("div", "sub");
     top.children.forEach(function(c){
       var n = CATALOG.counts[c.slug] || 0;
-      if (!n) return;                      // 空类目不展示，避免导航里一堆 0
+      if (!n) return;
       var cl = el("label");
       var ci = document.createElement("input");
       ci.type = "radio"; ci.name = "cat"; ci.checked = state.cat === c.slug;
       ci.addEventListener("change", function(){
-        state.cat = c.slug; state.brands = []; sync();
+        state.cat = c.slug; state.brands = []; state.q = ""; sync();
       });
       cl.appendChild(ci);
       cl.appendChild(el("span", null, catName(c)));
@@ -395,7 +311,6 @@ function renderCatTree(){
   });
 }
 
-/* 品牌清单跟着当前类目走：点进「短袖」就只看到有短袖的品牌 */
 function brandsForScope(){
   var slugs = scopeSlugs(state.cat);
   if (!slugs) {
@@ -406,7 +321,7 @@ function brandsForScope(){
         else { seen[b.slug] = { slug:b.slug, name:b.name, tier:b.tier, n:b.n }; out.push(seen[b.slug]); }
       });
     });
-    return out.sort(function(a,b){ return b.n - a.n; });
+    return out.sort(function(a,b){ return b.n - a.n || a.name.localeCompare(b.name); });
   }
   var bucket = {};
   slugs.forEach(function(slug){
@@ -423,9 +338,6 @@ function renderBrands(){
   var box = document.getElementById("brandList");
   box.innerHTML = "";
   var list = brandsForScope();
-  // 整块隐藏而不是只清空内容：留一个空的「BRAND」标题看着像加载失败。
-  // 用 style.display 而不是 hidden 属性——.fgroup 的 padding/border 是作者样式，
-  // hidden 的 display:none 优先级不够，压不掉。
   box.parentNode.style.display = list.length ? "" : "none";
   if (!list.length) return;
 
@@ -465,9 +377,9 @@ function renderPrice(){
   box.innerHTML = "";
   var bands = [
     [0, t("pbAll", "All prices")],
-    [1, t("pb1", "Under 100 €")],
-    [2, t("pb2", "100 – 500 €")],
-    [3, t("pb3", "Over 500 €")]
+    [1, t("pb1", "Under €100")],
+    [2, t("pb2", "€100 – €500")],
+    [3, t("pb3", "Over €500")]
   ];
   bands.forEach(function(pair){
     var lab = el("label");
@@ -480,7 +392,7 @@ function renderPrice(){
   });
 }
 
-/* ---------------- 渲染：商品 ---------------- */
+/* ---------------- products ---------------- */
 function inPriceBand(p){
   if (!state.price) return true;
   var v = p.price[dest];
@@ -489,21 +401,32 @@ function inPriceBand(p){
   if (state.price === 2) return v >= 100 && v <= 500;
   return v > 500;
 }
-
-/* 这个类目本身有没有货——跟筛选无关。
-   判断必须绕开 state.brands / 价格带，否则「筛空了」会被误判成「还没上货」 */
 function isScopeEmpty(){
   var slugs = scopeSlugs(state.cat);
   return !CATALOG.products.some(function(p){
     return !slugs || slugs.indexOf(p.cat) >= 0;
   });
 }
-
+function matchesQuery(p, q){
+  if (!q) return true;
+  var hay = [
+    (p.name && (p.name.en || "")), (p.name && (p.name.de || "")),
+    (p.meta && (p.meta.en || "")), p.brandName || "", p.brand || "", p.ref || ""
+  ].join(" ").toLowerCase();
+  var sub = null;
+  CATALOG.tree.forEach(function(top){
+    if (top.slug === p.cat) sub = top;
+    top.children.forEach(function(c){ if (c.slug === p.cat) { sub = top; hay += " " + catName(c) + " " + catName(top); } });
+  });
+  if (sub && hay.toLowerCase().indexOf(q) < 0) hay += " " + catName(sub);
+  return hay.toLowerCase().indexOf(q) >= 0;
+}
 function visibleProducts(){
   var slugs = scopeSlugs(state.cat);
   var out = CATALOG.products.filter(function(p){
     if (slugs && slugs.indexOf(p.cat) < 0) return false;
     if (state.brands.length && state.brands.indexOf(p.brand) < 0) return false;
+    if (!matchesQuery(p, state.q)) return false;
     return inPriceBand(p);
   });
   if (state.sort === "low")  out.sort(function(a,b){ return (a.price[dest]||0) - (b.price[dest]||0); });
@@ -511,35 +434,40 @@ function visibleProducts(){
   return out;
 }
 
-function card(p){
-  var a = el("a", "pcard");
-  a.href = "product.html";
+function card(p, idx){
+  var a = el("a", "pcard reveal");
+  a.href = "product.html?id=" + encodeURIComponent(p.id);
 
   var shot = el("div", "shot");
-  // 采集进来后 p.img 有值就显示实拍图；现在没有，就用品牌字母占位
+  var ph = el("div", "ph");
+  if (idx === 0 && state.sort === "new" && !state.q) ph.appendChild(el("span", "flag blue", "New"));
   if (p.img) {
     var im = document.createElement("img");
     im.src = p.img; im.alt = p.name[lang] || p.name.en; im.loading = "lazy";
-    shot.appendChild(im);
+    im.onerror = function(){ im.remove(); ph.appendChild(el("span", null, (p.brandName || "N").charAt(0))); };
+    ph.appendChild(im);
   } else {
-    var ph = el("div", "ph");
-    ph.appendChild(el("span", null, (p.brandName || "·").replace(/[^A-Za-z]/g, "").slice(0, 1) || "·"));
-    shot.appendChild(ph);
+    ph.appendChild(el("span", null, (p.brandName || "N").replace(/[^A-Za-z]/g, "").slice(0, 1) || "N"));
   }
+  shot.appendChild(ph);
   a.appendChild(shot);
 
   var body = el("div", "body");
-  body.appendChild(el("div", "bname", p.brandName));
+  body.appendChild(el("div", "bname", p.brandName || ""));
   body.appendChild(el("h3", null, p.name[lang] || p.name.en));
-  body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en));
-  body.appendChild(el("div", "price", priceLabel(p.price[dest], (p.priceHi || {})[dest])));
+  body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en || ""));
 
-  var eta = p.eta[dest];
+  var eta = (p.eta || {})[dest];
   if (eta) {
-    var range = fmtDate(eta[0]) + " – " + fmtDate(eta[1]);
-    body.appendChild(el("p", "eta",
-      "Arrives approx. " + range));
+    body.appendChild(el("p", "eta", "Arrives approx. " + fmtDate(eta[0]) + " – " + fmtDate(eta[1])));
   }
+  var foot = el("div", "foot");
+  var price = el("div", "price");
+  price.innerHTML = priceLabel(p.price[dest], (p.priceHi || {})[dest]) +
+    "<small>" + t("dutiesIncl", "duties included") + "</small>";
+  foot.appendChild(price);
+  foot.appendChild(el("span", "add", "View"));
+  body.appendChild(foot);
   a.appendChild(body);
   return a;
 }
@@ -548,30 +476,32 @@ function renderGrid(){
   var box = document.getElementById("cards");
   var items = visibleProducts();
   box.innerHTML = "";
-  items.forEach(function(p){ box.appendChild(card(p)); });
+  items.forEach(function(p, i){ box.appendChild(card(p, i)); });
 
-  /* 空态有两种，不能共用一句话：
-     - 类目本身一件都没有（scopeEmpty）→ 说「即将上架」；
-     - 类目有货但被品牌/价格筛掉了 → 才说「换个类目或清掉筛选」。
-     原来不分情况，首页的「Coming soon」类目点进来会被告知「清掉筛选」，
-     可这里根本没有筛选可清，是句废话。 */
   var scopeEmpty = isScopeEmpty();
   var emp = document.getElementById("empty");
   emp.hidden = items.length > 0;
   if (!items.length) {
+    var searching = !!state.q;
     emp.querySelector("b").textContent = scopeEmpty
       ? t("soonT", "This range lands soon")
-      : t("emptyT", "Nothing here yet");
+      : (searching ? t("searchSub", "No pieces match your search.") : t("emptyT", "Nothing here yet"));
     emp.querySelector("span").textContent = scopeEmpty
       ? t("soonS", "Nothing is live here yet. The first drop will show up in this spot.")
-      : t("emptyS", "Try another product type or clear the brand filter.");
+      : (searching ? t("clearSearch", "Clear search") + " · " + t("emptyS", "Pick another product type or clear the brand filter.")
+                   : t("emptyS", "Pick another product type or clear the brand filter."));
   }
 
   var head = document.getElementById("listTitle");
   var sub = document.getElementById("listSub");
-  if (!state.cat) {
+  if (!state.cat && !state.q) {
     head.textContent = t("nav.all", "Shop all");
     sub.textContent = t("listSub", "Browse by product type, then narrow by brand.");
+  } else if (!state.cat && state.q) {
+    head.textContent = t("queryLabel", "Search") + " · “" + state.q + "”";
+    sub.textContent = items.length
+      ? plural(items.length, "item", "items") + " matching your search."
+      : t("searchSub", "No pieces match your search.");
   } else {
     var top = CATALOG.tree.find(function(x){ return x.slug === state.cat; });
     var child = null, parent = null;
@@ -583,63 +513,63 @@ function renderGrid(){
     }
     var node = top || child;
     head.textContent = node ? catName(node) : t("nav.all", "Shop all");
-    /* 品牌数要跟着筛选走：已勾 GUCCI 时是「1 item from 1 brand」，
-       brandsForScope() 给的是筛选前类目下的品牌数，不能直接用 */
     var seen = {}, nb = 0;
     items.forEach(function(p){ if (!seen[p.brand]) { seen[p.brand] = 1; nb++; } });
-    /* 「0 items from 0 brands. Prices include shipping and duties.」——
-       没货的类目还谈「含运费和关税」是空话，直接说没货 */
     sub.textContent = scopeEmpty
       ? t("soonSub", "First drop coming soon.")
       : (!items.length
-        ? t("filteredSub", "No matches for the filters you picked.")
-        : plural(items.length, "item", "items") + " from " +
-          plural(nb, "brand", "brands") + ". Prices include shipping and duties.");
+        ? (state.q ? t("searchSub", "No pieces match your search.") : t("filteredSub", "No matches for the filters you picked."))
+        : plural(items.length, "item", "items") + " from " + plural(nb, "brand", "brands") +
+          (state.q ? " matching “" + state.q + "”." : ". Prices include shipping and duties."));
   }
 
   document.getElementById("countNote").innerHTML =
     "<b>" + items.length + "</b> " + (items.length === 1 ? "item" : "items");
+  document.getElementById("destNote").textContent =
+    "Prices for " + cName(dest) + " · change country above";
 
-  var note = document.getElementById("destNote");
-  note.textContent = "Prices for " + ((CNAME[dest] || {})[lang] || dest) +
-    " · change country above";
+  if (window.NBUI) window.NBUI.scan();
 }
 
-/* ---------------- 联动 ---------------- */
+/* ---------------- sync ---------------- */
 function sync(){
   writeURL();
-  renderNav();
+  renderRail();
   renderCrumbs();
   renderCatTree();
   renderBrands();
   renderPrice();
   renderGrid();
   document.getElementById("sortSel").value = state.sort;
+  var qi = document.getElementById("qInput");
+  if (qi && qi.value !== state.q) qi.value = state.q;
   applyCopy();
 }
 
 function applyCopy(){
   document.documentElement.lang = "en";
   document.querySelectorAll("[data-i18n]").forEach(function(node){
-    /* 第一次执行时把页面里的原文记下来当兜底：
-       这样即使某个 key 漏翻，也不会把 "sortNew" 这种原始 key 直接怼到界面上 */
     if (node.dataset.i18nBase == null) node.dataset.i18nBase = node.innerHTML;
     var val = t(node.dataset.i18n, node.dataset.i18nBase);
     if (val != null) node.innerHTML = val;
   });
+  var qi = document.getElementById("qInput");
+  if (qi) qi.placeholder = t("searchPh", qi.placeholder);
 }
 
-/* ---------------- 初始化 ---------------- */
+/* ---------------- init ---------------- */
 function buildDestSelect(){
   var sel = document.getElementById("destSel");
   sel.innerHTML = "";
   CATALOG.countries.forEach(function(cc){
     var o = document.createElement("option");
     o.value = cc;
-    o.textContent = ((CNAME[cc] || {})[lang]) || cc;
+    o.textContent = cName(cc);
     if (cc === dest) o.selected = true;
     sel.appendChild(o);
   });
+  var ccy = document.getElementById("destCcy");
+  if (ccy) ccy.textContent = currency;
 }
 
 function waLink(){
@@ -647,22 +577,35 @@ function waLink(){
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
 }
 
-fetch("data/catalog.json").then(function(r){ return r.json(); }).then(function(data){
+window.NBSetQuery = function(q){
+  state.q = (q || "").trim();
+  sync();
+  if (window.NBUI) window.NBUI.scan();
+};
+
+fetch("data/catalog.json", { cache:"no-store" }).then(function(r){
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}).then(function(data){
   CATALOG = data;
   CNAME = data.cname || {};
-
   readURL();
-  // 目的地默认 DE，生产环境由 IP 国家（CF-IPCountry）覆盖
   dest = "DE";
-  if (CATALOG.countries.indexOf(dest) < 0) dest = "DE";
+  if (CATALOG.countries.indexOf(dest) < 0) dest = CATALOG.countries[0] || "DE";
   currency = ccyFor(dest);
-
   buildDestSelect();
-  document.getElementById("waHead").href = waLink();
+  document.getElementById("qInput").value = state.q;
+
+  var wa = waLink();
+  ["waHead","waMobile"].forEach(function(id){
+    var n = document.getElementById(id);
+    if (n) { n.href = wa; n.target = "_blank"; n.rel = "noopener"; }
+  });
 
   document.getElementById("destSel").addEventListener("change", function(e){
     dest = e.target.value;
-    currency = ccyFor(dest);        // 币种跟随国家，不手选
+    currency = ccyFor(dest);
+    buildDestSelect();
     sync();
   });
   document.getElementById("sortSel").addEventListener("change", function(e){
@@ -672,7 +615,7 @@ fetch("data/catalog.json").then(function(r){ return r.json(); }).then(function(d
   sync();
 }).catch(function(err){
   document.getElementById("cards").innerHTML =
-    '<p class="empty">目录数据加载失败：' + err.message + "</p>";
+    '<div class="empty" style="grid-column:1/-1"><b>Catalogue failed to load</b>' + err.message + '</div>';
 });
 </script>
 </body>

@@ -13,146 +13,141 @@
 </head>
 <body>
 
-<!-- ============ top bar ============ -->
-<div class="topbar">
+<!-- ============ utility bar ============ -->
+<div class="util">
   <div class="wrap">
-    <p data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</p>
-    <div class="right">
-      <span class="dest">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
-        <select id="destSel" aria-label="Deliver to"></select>
-      </span>
-      <!-- 币种不设手选：它由目的国唯一决定（US→USD、GB→GBP、其余→EUR）。
-           给个切换器就等于允许客户看到错币种，而这正是要避免的事。 -->
-    </div>
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 7 days</span></span>
+    <label class="udest">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+      <select id="destSel" aria-label="Deliver to"></select>
+      <span class="ccy" id="destCcy">EUR</span>
+    </label>
   </div>
 </div>
 
 <!-- ============ header ============ -->
-<header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="index.html">Nordbelle<span data-i18n="brandSub">Selected Labels</span></a>
-    <nav class="nav" id="mainNav" aria-label="Main"></nav>
-    <div class="head-tools">
-      <button class="icon-btn" aria-label="Search">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <a class="icon-btn wa" id="waHead" href="#" aria-label="WhatsApp">
-        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+<header class="site-head" id="siteHead">
+  <div class="wrap mast">
+    <a class="logo" href="index.html"><i>N</i>Nordbelle</a>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="qInput" type="search" placeholder="Search pieces, labels or product types…" aria-label="Search">
+    </form>
+    <div class="head-actions">
+      <a class="btn btn-soft btn-sm" id="waHead" href="#" aria-label="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+        <span data-i18n="headWa">WhatsApp</span>
       </a>
-      <button class="icon-btn menu-btn" aria-label="Menu">
-        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
+      <a class="btn btn-blue btn-sm browse-head" href="category.html" data-i18n="headBrowse">Browse catalogue</a>
     </div>
   </div>
+  <nav class="rail" aria-label="Categories"><div class="wrap" id="catRail"></div></nav>
 </header>
 
 <main>
 <!-- ============ hero ============ -->
 <section class="hero">
   <div class="wrap">
-    <div class="grid">
-      <div>
-        <p class="eyebrow" data-i18n="heroEyebrow">Trade catalogue · 2026</p>
-        <h1 data-i18n="heroH1">Selected pieces,<br><em>sourced directly</em>.</h1>
-        <p class="lede" data-i18n="heroLede">A small, deliberately edited catalogue for our trade partners. Every price already includes shipping and import duties to your country — what you see is what lands at the door.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="category.html">
+    <div class="band">
+      <div class="copy">
+        <span class="kicker" id="heroKicker">Winter 2026 · 1 piece live</span>
+        <h1 data-i18n="heroH1">Selected pieces.<br><em>Sourced directly.</em></h1>
+        <p class="lede" data-i18n="heroLede">Apparel, bags and shoes in a tight, edited catalogue. One price per destination — shipping and import duties already inside.</p>
+        <div class="cta">
+          <a class="btn btn-lime" href="category.html">
             <span data-i18n="ctaBrowse">Browse the catalogue</span>
             <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-line" href="#newin" data-i18n="ctaNew">See what's new</a>
+          <a class="btn btn-white" href="#newin" data-i18n="ctaNew">See what's new</a>
         </div>
       </div>
-      <!-- 没有品类实拍图，用类目入口代替一张错配的大图 -->
-      <div class="hero-tiles" id="heroTiles"></div>
+      <div class="art" id="heroArt"></div>
     </div>
   </div>
+</section>
+
+<!-- ============ trust ============ -->
+<section class="wrap trust reveal" aria-label="Why Nordbelle">
+  <div>
+    <i><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i>
+    <span><b data-i18n="v1t">Shipping included</b><span data-i18n="v1s">Per country &amp; weight band</span></span>
+  </div>
+  <div>
+    <i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.6C8 19.2 5 15.4 5 11V6z"/><path d="m9 12 2 2 4-4"/></svg></i>
+    <span><b data-i18n="v2t">Duties prepaid</b><span data-i18n="v2s">Nothing due on arrival</span></span>
+  </div>
+  <div>
+    <i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></i>
+    <span><b data-i18n="v3t">14-day returns</b><span data-i18n="v3s">Sizing exchanges handled</span></span>
+  </div>
+  <div>
+    <i><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M3 21l1.5-4.5"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9"/></svg></i>
+    <span><b data-i18n="v4t">Talk to a person</b><span data-i18n="v4s">Confirmed on WhatsApp</span></span>
+  </div>
+</section>
+
+<!-- ============ featured + side ============ -->
+<section class="wrap" id="featureSec">
+  <div class="wide" id="featureMain"></div>
 </section>
 
 <!-- ============ categories ============ -->
 <section class="sec" id="cats">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-hd reveal">
       <div>
         <h2 data-i18n="catH2">Shop by product type</h2>
         <p data-i18n="catSub">Six ranges. Inside each one, filter by label.</p>
       </div>
       <a href="category.html" data-i18n="catAll">All categories</a>
     </div>
-    <div class="cats" id="catGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="cat-grid reveal" id="catGrid"></div>
   </div>
 </section>
 
 <!-- ============ new in ============ -->
-<section class="sec" id="newin" style="padding-top:8px">
+<section class="sec" id="newin">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-hd reveal">
       <div>
         <h2 data-i18n="newH2">New in</h2>
-        <p data-i18n="newSub">Updated weekly · prices shown for your delivery country</p>
+        <p data-i18n="newSub2">Updated weekly · prices shown for your delivery country</p>
       </div>
       <a href="category.html?sort=new" data-i18n="newAll">View all</a>
     </div>
-    <div class="list-cards" id="newCards"></div>
+    <div class="grid reveal" id="newCards"></div>
   </div>
 </section>
 
-<!-- ============ values ============ -->
-<section class="values">
-  <div class="wrap">
-    <div class="grid">
-      <div class="item">
-        <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
-        <b data-i18n="v1t">Shipping included</b>
-        <p data-i18n="v1d">Priced door-to-door for your country and weight band — not a flat rate.</p>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.6C8 19.2 5 15.4 5 11V6z"/><path d="m9 12 2 2 4-4"/></svg>
-        <b data-i18n="v2t">Duties prepaid</b>
-        <p data-i18n="v2d">Import VAT and duty are already inside the price we quote you.</p>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        <b data-i18n="v3t">14-day returns</b>
-        <p data-i18n="v3d">Sizing exchanges are handled directly, no restocking fee.</p>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M3 21l1.5-4.5"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9"/></svg>
-        <b data-i18n="v4t">Talk to a person</b>
-        <p data-i18n="v4d">Every order is confirmed on WhatsApp by the same person who packs it.</p>
-      </div>
-    </div>
-  </div>
+<!-- ============ brands ============ -->
+<section class="brands wrap" id="brandsSec">
+  <div class="row reveal" id="brandRow"></div>
 </section>
 
-<!-- ============ story ============ -->
-<section class="story">
+<!-- ============ CTA band ============ -->
+<section class="ctaband">
   <div class="wrap">
-    <div class="grid">
-      <div>
-        <p class="eyebrow" data-i18n="storyEyebrow">How we price</p>
-        <h2 data-i18n="storyH2">Sourced in China,<br>priced for Europe.</h2>
-        <p data-i18n="storyP1">We work with a small number of suppliers and ship consolidated. Freight is quoted per destination country and per weight band, so the number on each card is the actual cost of landing that item at your door — including the duty we pay on your behalf.</p>
-        <p data-i18n="storyP2">That is also why the same piece costs less in Lisbon than in Helsinki. We would rather show you the real number than average it out and hide the difference.</p>
-        <div class="kv">
-          <div><span data-i18n="kv1">Destinations</span><b id="kvDest">32</b></div>
-          <div><span data-i18n="kv2">Typical transit</span><b>7–13 days</b></div>
-          <div><span data-i18n="kv3">Hidden fees</span><b>0</b></div>
-        </div>
+    <div class="panel reveal">
+      <div class="copy">
+        <span class="k" data-i18n="ctaK">Personal service · 1:1</span>
+        <h2 data-i18n="ctaH2">Need a hand choosing a size or label?</h2>
+        <p data-i18n="ctaP">Send us the piece you have in mind. We confirm stock, sizing and delivered price personally — usually within one business day.</p>
       </div>
-      <div class="label-panel" id="storyTiles"></div>
+      <a class="btn btn-lime" id="waBand" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+        <span data-i18n="ctaWa">Chat on WhatsApp</span>
+      </a>
     </div>
   </div>
 </section>
 </main>
 
 <!-- ============ footer ============ -->
-<footer>
+<footer class="footer">
   <div class="wrap">
-    <div class="grid">
+    <div class="fgrid">
       <div>
-        <div class="brand" style="font-family:var(--serif);letter-spacing:.16em">ATELIER NORD</div>
+        <a class="brand" href="index.html"><i>N</i>Nordbelle</a>
         <p class="about" data-i18n="footAbout">A small catalogue of apparel, bags and shoes sourced directly and shipped to Europe. Trade presentation — orders are handled personally.</p>
       </div>
       <div>
@@ -178,65 +173,65 @@
     </div>
     <div class="bottom">
       <span>© 2026 Nordbelle</span>
-      <span data-i18n="footNote">Presentation site · no online payment</span>
+      <span class="lang" data-i18n="footNote">Presentation site · no online payment</span>
     </div>
   </div>
 </footer>
 
 <!-- ============ mobile bar ============ -->
 <div class="mbar">
-  <a class="btn btn-wa" id="waMobile" href="#">
-    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/><path d="M8.6 8.2c.3-.7.6-.7.9-.7h.7c.2 0 .5 0 .7.5l.9 2c.1.2 0 .4-.1.6l-.6.7c-.2.2-.3.4-.1.7a7 7 0 0 0 3.2 2.8c.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.4.5v.8c0 .9-.7 1.7-1.6 1.9-.6.1-1.4.2-4.1-1a11.5 11.5 0 0 1-4.9-4.9c-.5-1-.7-1.8-.7-2.4 0-.7.3-1.3.7-1.7z" fill="currentColor" stroke="none"/></svg>
+  <a class="btn btn-soft" href="category.html" data-i18n="headBrowse">Browse catalogue</a>
+  <a class="btn btn-blue" id="waMobile" href="#">
+    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
     <span data-i18n="ctaWa">Chat on WhatsApp</span>
   </a>
 </div>
 
+<script src="assets/site.js" defer></script>
 <script>
 /* ============================================================
-   数据层：全部来自 data/catalog.json（export_catalog.py 生成）
-   —— 逐国售价与时效都是 db.compute_price() 的实算结果，不在这里手写
+   Data layer: everything comes from data/catalog.json
    ============================================================ */
 var CATALOG = null;
 var WA_NUMBER = "447743059068";
-/* 不要在这里加备货天数：catalog.json 的 eta 已含 dispatch_days，再加一次就是重复计算 */
 var lang = "en", currency = "EUR", dest = "DE";
 var baseline = {};
 
 document.querySelectorAll("[data-i18n]").forEach(function(el){ baseline[el.dataset.i18n] = el.innerHTML; });
 
-/* ============================================================
-   文案：只有英文。德语已按需求取消——留半套 de 词典只会让
-   「某个 key 忘了翻」这类问题重新长回来。
-   ============================================================ */
 var DICT = {
   en:{
+    utilB:"Duties included",
     topbar:"Prices include shipping &amp; duties · Delivery from 7 days",
-    brandSub:"Selected Labels",
-    heroEyebrow:"Trade catalogue · 2026",
-    heroH1:"Selected pieces,<br><em>sourced directly</em>.",
-    heroLede:"A small, deliberately edited catalogue for our trade partners. Every price already includes shipping and import duties to your country — what you see is what lands at the door.",
+    headWa:"WhatsApp", headBrowse:"Browse catalogue",
+    searchPh:"Search pieces, labels or product types…",
+    heroKicker:"Winter 2026 · 1 piece live",
+    heroH1:"Selected pieces.<br><em>Sourced directly.</em>",
+    heroLede:"Apparel, bags and shoes in a tight, edited catalogue. One price per destination — shipping and import duties already inside.",
     ctaBrowse:"Browse the catalogue", ctaNew:"See what's new", ctaWa:"Chat on WhatsApp",
-    catH2:"Shop by product type", catSub:"Six ranges. Inside each one, filter by label.",
-    catAll:"All categories",
-    newH2:"New in", newSub:"Updated weekly · prices shown for your delivery country",
-    newAll:"View all",
-    v1t:"Shipping included", v1d:"Priced door-to-door for your country and weight band — not a flat rate.",
-    v2t:"Duties prepaid", v2d:"Import VAT and duty are already inside the price we quote you.",
-    v3t:"14-day returns", v3d:"Sizing exchanges are handled directly, no restocking fee.",
-    v4t:"Talk to a person", v4d:"Every order is confirmed on WhatsApp by the same person who packs it.",
-    storyEyebrow:"How we price", storyH2:"Sourced in China,<br>priced for Europe.",
-    storyP1:"We work with a small number of suppliers and ship consolidated. Freight is quoted per destination country and per weight band, so the number on each card is the actual cost of landing that item at your door — including the duty we pay on your behalf.",
-    storyP2:"That is also why the same piece costs less in Lisbon than in Helsinki. We would rather show you the real number than average it out and hide the difference.",
-    kv1:"Destinations", kv2:"Typical transit", kv3:"Hidden fees",
+    v1t:"Shipping included", v1s:"Per country &amp; weight band",
+    v2t:"Duties prepaid", v2s:"Nothing due on arrival",
+    v3t:"14-day returns", v3s:"Sizing exchanges handled",
+    v4t:"Talk to a person", v4s:"Confirmed on WhatsApp",
+    catH2:"Shop by product type", catSub:"Six ranges. Inside each one, filter by label.", catAll:"All categories",
+    newH2:"New in", newSub2:"Updated weekly · prices shown for your delivery country", newAll:"View all",
+    newFlag:"New", inStock:"In stock",
+    featureK:"The edit", featureH3:"One piece live. More landing soon.",
+    featureP:"A tight first drop from selected labels. Ask us about incoming stock for the next winter delivery.",
+    featureBtn:"Browse the whole catalogue",
+    viewPiece:"View this piece", enquire:"Enquire on WhatsApp", dutiesIncl:"duties included", dutiesTo:"Price includes shipping &amp; duties to ",
+    soonName:"Next drop", soonTitle:"More pieces landing soon", soonMeta:"New labels added weekly", soonCta:"Browse",
+    ctaK:"Personal service · 1:1", ctaH2:"Need a hand choosing a size or label?",
+    ctaP:"Send us the piece you have in mind. We confirm stock, sizing and delivered price personally — usually within one business day.",
     footAbout:"A small catalogue of apparel, bags and shoes sourced directly and shipped to Europe. Trade presentation — orders are handled personally.",
     footShop:"Shop", footHelp:"Help", footLegal:"Legal",
     foot1:"Shipping &amp; delivery", foot2:"Returns", foot3:"Contact",
     foot4:"Imprint", foot5:"Privacy", foot6:"Terms",
     footNote:"Presentation site · no online payment",
     navAll:"Shop all", items:"items", labels:"labels",
-    tierLuxury:"Luxury", tierPremium:"Premium", tierSport:"Sport",
-    etaPrefix:"Arrives approx. ", emptyT:"Catalogue is empty",
-    emptyS:"Run export_catalog.py to generate data/catalog.json."
+    catEmpty:"First drop lands here once products go live.", soon:"Coming soon",
+    emptyT:"Catalogue is empty", emptyS:"Run export_catalog.py to generate data/catalog.json.",
+    deliverTo:"Deliver to ", etaPrefix:"Arrives approx. "
   }
 };
 
@@ -246,21 +241,14 @@ function t(key, fallback){
   if (fallback != null) return fallback;
   return baseline[key] != null ? baseline[key] : key;
 }
-/* 币种跟着目的国走：美国必须看到美元，英国必须看到英镑。
-   不跟国家绑定的话，客户在美国看到 € 会直接怀疑这站靠不靠谱。 */
+/* Currency follows the destination country (US→USD, GB→GBP, rest→EUR). */
 var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
 function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
-/* catalog.json 的 price[dest] 已经是目的国币种金额（发布时按 GBP/USD/EUR
-   各自汇率算好，与工作台定价体检同一口径），这里只做格式化，不再乘固定汇率。 */
 function money(v){
-  /* 欧元价已经是整数（后端四舍五入取整），再补两位小数反而像没改；
-     美元/英镑带分。 */
   var dec = currency === "EUR" ? 0 : 2;
   return new Intl.NumberFormat("en-IE",
     { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
 }
-/* 售价区间：几个尺码进货价不同，按各自成本算出来的售价就不同，
-   显示「€28 – €33」。上下沿相等（大多数商品）只显示一个价。 */
 function priceLabel(lo, hi){
   if (lo == null) return "—";
   if (hi == null || hi === lo) return money(lo);
@@ -277,92 +265,169 @@ function el(tag, cls, txt){
   return n;
 }
 function catName(c){ return c.name[lang] || c.name.en; }
+function cName(cc){ return ((CATALOG && CATALOG.cname || {})[cc] || {})[lang] || cc; }
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+function topOf(slug){
+  return CATALOG.tree.find(function(top){
+    return top.slug === slug || top.children.some(function(c){ return c.slug === slug; });
+  }) || null;
+}
+function topCount(top){
+  if (top.n != null) return top.n;
+  return (CATALOG.counts[top.slug] || 0) + top.children.reduce(function(s, c){ return s + (CATALOG.counts[c.slug] || 0); }, 0);
+}
+function totalCount(){
+  return (CATALOG.products || []).length;
+}
 
 /* ============================================================
-   渲染
+   Render
    ============================================================ */
-function renderNav(){
-  var nav = document.getElementById("mainNav");
-  nav.innerHTML = "";
-  var all = el("a", null, t("navAll", "Shop all"));
+function renderRail(){
+  var rail = document.getElementById("catRail");
+  rail.innerHTML = "";
+  var all = el("a", null);
   all.href = "category.html";
-  nav.appendChild(all);
+  all.innerHTML = t("navAll", "Shop all") + " <b>" + totalCount() + "</b>";
+  rail.appendChild(all);
   CATALOG.tree.forEach(function(top){
-    var a = el("a", null, catName(top));
-    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
-    nav.appendChild(a);
-  });
-}
-
-/* 六个格子全留着，空类目写「Coming soon」而不是「0 items」。
-   试过只画有货的：只剩一个类目时，一块 928×172 的大框里放四个字，
-   比排六个空格子更难看，而且整排骨架会塌。
-   「0 items」是「这个品类没货」，「Coming soon」是「这个品类即将有」——
-   对访客是两件事，后者才是店铺该说的话。 */
-function catCount(top){
-  return top.n
-    ? plural(top.n, t("items","items").replace(/s$/,""), t("items","items"))
-    : t("soon", "Coming soon");
-}
-
-function renderHeroTiles(){
-  var box = document.getElementById("heroTiles");
-  box.innerHTML = "";
-  CATALOG.tree.slice(0, 4).forEach(function(top){
     var a = el("a");
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
-    a.appendChild(el("b", null, catName(top)));
-    a.appendChild(el("small", null, catCount(top)));
-    box.appendChild(a);
+    var n = topCount(top);
+    a.innerHTML = catName(top) + " <b>" + n + "</b>";
+    rail.appendChild(a);
   });
+}
+
+/* Pick one featured piece: first product with a real image, else first product. */
+function featured(){
+  var list = CATALOG.products || [];
+  return list.find(function(p){ return !!p.img; }) || list[0] || null;
+}
+
+function renderHero(){
+  var box = document.getElementById("heroArt");
+  box.innerHTML = "";
+  var p = featured();
+  var n = totalCount();
+  document.getElementById("heroKicker").textContent =
+    "Winter 2026 · " + n + " " + (n === 1 ? "piece" : "pieces") + " live";
+  if (!p) {
+    var pane0 = el("div", "pane");
+    pane0.appendChild(el("span", null, "N"));
+    box.appendChild(pane0);
+    return;
+  }
+  var pane = el("div", "pane");
+  if (p.img) {
+    var im = el("img");
+    im.src = p.img; im.alt = p.name[lang] || p.name.en;
+    pane.appendChild(im);
+  } else {
+    pane.appendChild(el("span", null, (p.brandName || "N").charAt(0)));
+  }
+  box.appendChild(pane);
+  var pr = p.price[dest];
+  var tag = el("div", "tag");
+  tag.innerHTML = "<b>" + priceLabel(pr, (p.priceHi || {})[dest]) + "</b><span>" +
+    cName(dest) + "<br>" + t("dutiesIncl", "duties included") + "</span>";
+  box.appendChild(tag);
+}
+
+function renderFeature(){
+  var wrap = document.getElementById("featureMain");
+  var sec = document.getElementById("featureSec");
+  wrap.innerHTML = "";
+  var p = featured();
+  if (!p) { sec.hidden = true; return; }
+  sec.hidden = false;
+
+  var main = el("div", "main");
+  var link = el("a", "ph");
+  link.href = "product.html?id=" + encodeURIComponent(p.id);
+  if (p.img) {
+    var im = el("img");
+    im.src = p.img; im.alt = p.name[lang] || p.name.en;
+    link.appendChild(im);
+  } else {
+    link.appendChild(el("span", null, (p.brandName || "N").charAt(0)));
+  }
+  main.appendChild(link);
+
+  var info = el("div", "info");
+  var top = topOf(p.cat);
+  var brandCat = (p.brandName || "") + (top ? " · " + catName(top) : "");
+  info.appendChild(el("div", "brand", brandCat));
+  info.appendChild(el("h3", null, p.name[lang] || p.name.en));
+  var desc = p.meta[lang] || p.meta.en || "";
+  var eta = (p.eta || {})[dest];
+  if (eta) desc += (desc ? " " : "") + t("etaPrefix", "Arrives approx. ") + fmtDate(eta[0]) + " – " + fmtDate(eta[1]) + ".";
+  info.appendChild(el("p", null, desc));
+  info.appendChild(el("div", "price", priceLabel(p.price[dest], (p.priceHi || {})[dest])));
+  info.appendChild(el("p", "note", t("dutiesTo", "Price includes shipping & duties to ") + cName(dest)));
+  var row = el("div", "cta");
+  row.style.display = "flex"; row.style.gap = "10px"; row.style.flexWrap = "wrap";
+  var view = el("a", "btn btn-blue btn-sm", t("viewPiece", "View this piece"));
+  view.href = "product.html?id=" + encodeURIComponent(p.id);
+  var ask = el("a", "btn btn-soft btn-sm", t("enquire", "Enquire on WhatsApp"));
+  ask.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Hi! I'd like to ask about " + (p.name[lang] || p.name.en) + " shipped to " + cName(dest) + ".");
+  ask.target = "_blank"; ask.rel = "noopener";
+  row.appendChild(view); row.appendChild(ask);
+  info.appendChild(row);
+  main.appendChild(info);
+
+  var side = el("div", "side");
+  var sc = el("div");
+  sc.appendChild(el("div", "k", t("featureK", "The edit")));
+  var n = totalCount();
+  sc.appendChild(el("h3", null, n === 1
+    ? t("featureH3", "One piece live. More landing soon.")
+    : n + " pieces, ready to ship."));
+  sc.appendChild(el("p", null, t("featureP", "")));
+  side.appendChild(sc);
+  var browse = el("a", "btn btn-lime btn-sm", t("featureBtn", "Browse the whole catalogue"));
+  browse.href = "category.html";
+  side.appendChild(browse);
+
+  wrap.appendChild(main);
+  wrap.appendChild(side);
 }
 
 function renderCatGrid(){
   var box = document.getElementById("catGrid");
   box.innerHTML = "";
-  var n = CATALOG.tree.length;
-  /* 列数跟着实际类目数走（最多 3 列）。写死 3 列时，只剩一个类目也会
-     占 1/3 宽、右边空 2/3。 */
-  box.style.gridTemplateColumns = "repeat(" + Math.min(3, Math.max(1, n)) + ",1fr)";
-  CATALOG.tree.forEach(function(top){
-    var a = el("a", "ptile" + (top.n ? "" : " soon"));
+  var tints = ["#eaf0ff", "#e6f7ef", "#fff4dc", "#f3e9ff", "#e8f4ff", "#ffece8"];
+  CATALOG.tree.forEach(function(top, i){
+    var n = topCount(top);
+    var a = el("a", "ctile" + (n ? "" : " soon"));
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
-    a.appendChild(el("p", "t", catName(top)));
-    var kids = top.children.map(function(c){ return catName(c); }).join(" · ");
-    a.appendChild(el("p", "kids", kids));
-    a.appendChild(el("div", "n", catCount(top)));
+    a.style.setProperty("--tint", tints[i % tints.length]);
+    var row = el("div", "top");
+    row.appendChild(el("span", "num", String(i + 1).padStart(2, "0")));
+    row.appendChild(el("span", "go", "↗"));
+    a.appendChild(row);
+    a.appendChild(el("h3", null, catName(top)));
+    var kids = top.children.slice(0, 4).map(function(c){ return catName(c); }).join(" · ");
+    a.appendChild(el("p", null, kids || "Curated pieces"));
+    a.appendChild(el("span", "count", n
+      ? plural(n, "item", "items") + " live"
+      : t("soon", "Coming soon")));
     box.appendChild(a);
   });
-  /* 连类目都没配时才是真空——这时候宁可什么都不画，也不要甩一句英文报错 */
-  if (!n) {
-    var e = el("div", "ptile empty");
-    e.appendChild(el("p", "t", t("emptyT", "Catalogue is empty")));
-    e.appendChild(el("p", "kids", t("catEmpty", "First drop lands here once products go live.")));
-    box.appendChild(e);
-  }
-  /* 副标题原来写死「Six ranges」——只剩一个类目时这句话就在骗人。 */
-  var sub = document.querySelector('[data-i18n="catSub"]');
-  if (sub) sub.textContent = t("catSub2", "Inside each one, filter by label.");
 }
 
-/* 首页展示 8 件：按「一级类目」轮流取。
-   注意 p.cat 是二级 slug，直接拿它分组会让 Tops 的六个子类各出一件，
-   首页看起来就全是上衣——所以先映射回一级类目。 */
 function pickNewIn(limit){
   var parentOf = {};
   CATALOG.tree.forEach(function(top){
     parentOf[top.slug] = top.slug;
     top.children.forEach(function(c){ parentOf[c.slug] = top.slug; });
   });
-
   var byTop = {}, order = [];
   CATALOG.products.forEach(function(p){
     var top = parentOf[p.cat] || p.cat;
     if (!byTop[top]) { byTop[top] = []; order.push(top); }
     byTop[top].push(p);
   });
-
   var out = [], i = 0;
   while (out.length < limit) {
     var added = false;
@@ -376,42 +441,67 @@ function pickNewIn(limit){
   return out;
 }
 
-function card(p){
-  var a = el("article", "pcard");
+function card(p, idx){
+  var a = el("article", "pcard reveal");
   var shot = el("a", "shot");
   shot.href = "product.html?id=" + encodeURIComponent(p.id);
   var ph = el("div", "ph");
+  if (idx === 0) ph.appendChild(el("span", "flag lime", t("newFlag", "New")));
   if (p.img) {
-    // 有采集来的实拍图就用真图；加载失败再退回字母块，不能出现破图
     var im = el("img");
     im.src = p.img;
     im.alt = p.name[lang] || p.name.en;
     im.loading = "lazy";
-    ph.className = "ph has-img";
     im.onerror = function(){
-      ph.className = "ph";
       im.remove();
-      ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+      ph.appendChild(el("span", null, (p.brandName || "N").charAt(0)));
     };
     ph.appendChild(im);
   } else {
-    ph.appendChild(el("span", null, (p.brandName || "?").charAt(0)));
+    ph.appendChild(el("span", null, (p.brandName || "N").charAt(0)));
   }
   shot.appendChild(ph);
   a.appendChild(shot);
 
   var body = el("div", "body");
   body.appendChild(el("div", "bname", p.brandName || ""));
-  var h3 = el("h3", null, (p.name[lang] || p.name.en));
-  body.appendChild(h3);
-  body.appendChild(el("p", "meta", (p.meta[lang] || p.meta.en || "")));
-  var price = p.price[dest];
-  body.appendChild(el("div", "price", priceLabel(price, (p.priceHi || {})[dest])));
-  var eta = p.eta[dest];
-  if (eta) {
-    body.appendChild(el("p", "eta", t("etaPrefix", "Arrives approx. ") +
-      fmtDate(eta[0]) + " – " + fmtDate(eta[1])));
-  }
+  body.appendChild(el("h3", null, p.name[lang] || p.name.en));
+  body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en || ""));
+  var eta = (p.eta || {})[dest];
+  if (eta) body.appendChild(el("p", "eta", t("etaPrefix", "Arrives approx. ") + fmtDate(eta[0]) + " – " + fmtDate(eta[1])));
+  var foot = el("div", "foot");
+  var price = el("div", "price");
+  price.innerHTML = priceLabel(p.price[dest], (p.priceHi || {})[dest]) +
+    "<small>" + t("dutiesIncl", "duties included") + "</small>";
+  foot.appendChild(price);
+  var go = el("a", "add", "View");
+  go.href = "product.html?id=" + encodeURIComponent(p.id);
+  foot.appendChild(go);
+  body.appendChild(foot);
+  a.appendChild(body);
+  return a;
+}
+
+function soonCard(span){
+  span = span || 1;
+  var a = el("article", "pcard soon reveal" + (span > 1 ? " span" : ""));
+  if (span > 1) a.style.gridColumn = "span " + span;
+  var ph = el("div", "ph");
+  ph.appendChild(el("b", null, "+"));
+  a.appendChild(ph);
+  var body = el("div", "body");
+  body.appendChild(el("div", "bname", t("soonName", "Next drop")));
+  body.appendChild(el("h3", null, t("soonTitle", "More pieces landing soon")));
+  body.appendChild(el("p", "meta", t("soonMeta", "New labels added weekly")));
+  var foot = el("div", "foot");
+  var price = el("div", "price");
+  price.style.fontSize = "14px"; price.style.color = "var(--muted)"; price.style.fontWeight = "700";
+  price.textContent = "Coming soon";
+  foot.appendChild(price);
+  var go = el("a", "add", t("soonCta", "Browse"));
+  go.href = "category.html";
+  foot.appendChild(go);
+  body.appendChild(foot);
   a.appendChild(body);
   return a;
 }
@@ -422,64 +512,82 @@ function renderNewIn(){
   var list = pickNewIn(8);
   if (!list.length) {
     var e = el("div", "empty");
+    e.style.gridColumn = "1 / -1";
     e.appendChild(el("b", null, t("emptyT", "Catalogue is empty")));
     e.appendChild(document.createTextNode(t("emptyS", "")));
     box.appendChild(e);
     return;
   }
-  list.forEach(function(p){ box.appendChild(card(p)); });
+  list.forEach(function(p, i){ box.appendChild(card(p, i)); });
+  var min = 4;
+  if (window.matchMedia) {
+    if (window.matchMedia("(max-width:760px)").matches) min = 2;
+    else if (window.matchMedia("(max-width:1080px)").matches) min = 3;
+  }
+  var rem = Math.max(0, min - list.length);
+  if (rem > 0) box.appendChild(soonCard(rem));
 }
 
-/* 品牌是类目之外的第二个维度：故事区右侧列在售标签，按 tier 分组 */
-function renderLabels(){
-  var box = document.getElementById("storyTiles");
-  box.innerHTML = "";
-  var tiers = [
-    ["luxury",  t("tierLuxury",  "Luxury")],
-    ["premium", t("tierPremium", "Premium")],
-    ["sport",   t("tierSport",   "Sport")]
-  ];
-  tiers.forEach(function(pair){
-    var list = CATALOG.brands.filter(function(b){ return b.tier === pair[0]; });
-    if (!list.length) return;
-    box.appendChild(el("div", "tier", pair[1]));
-    list.slice(0, 6).forEach(function(b){
-      var a = el("a");
-      a.href = "category.html?brand=" + encodeURIComponent(b.slug);
-      a.appendChild(el("span", null, b.name));
-      box.appendChild(a);
-    });
+function renderBrandRow(){
+  var sec = document.getElementById("brandsSec");
+  var row = document.getElementById("brandRow");
+  row.innerHTML = "";
+  var list = (CATALOG.brands || []).slice(0, 10);
+  if (!list.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  row.appendChild(el("span", "label", "Selected labels"));
+  list.forEach(function(b){
+    var a = el("a", null, b.name);
+    a.href = "category.html?brand=" + encodeURIComponent(b.slug);
+    row.appendChild(a);
   });
 }
 
 function renderFootShop(){
   var ul = document.getElementById("footShop");
   ul.innerHTML = "";
-  CATALOG.tree.forEach(function(top){
+  CATALOG.tree.slice(0, 6).forEach(function(top){
     var li = el("li");
     var a = el("a", null, catName(top));
     a.href = "category.html?cat=" + encodeURIComponent(top.slug);
     li.appendChild(a); ul.appendChild(li);
   });
+  var li = el("li");
+  var all = el("a", null, t("catAll", "All categories"));
+  all.href = "category.html";
+  li.appendChild(all); ul.appendChild(li);
 }
 
 /* ============================================================
-   目的国 / 币种 / 语言
+   Destination / copy
    ============================================================ */
 function buildDestSelect(){
   var sel = document.getElementById("destSel");
   var codes = CATALOG.countries.slice().sort(function(a, b){
-    var na = (CATALOG.cname[a] || {})[lang] || a, nb2 = (CATALOG.cname[b] || {})[lang] || b;
-    return na.localeCompare(nb2);
+    return cName(a).localeCompare(cName(b));
   });
   sel.innerHTML = "";
   codes.forEach(function(c){
     var o = document.createElement("option");
     o.value = c;
-    o.textContent = (CATALOG.cname[c] || {})[lang] || c;
+    o.textContent = cName(c);
     if (c === dest) o.selected = true;
     sel.appendChild(o);
   });
+  var ccy = document.getElementById("destCcy");
+  if (ccy) ccy.textContent = currency;
+}
+
+function renderAll(){
+  renderRail();
+  renderHero();
+  renderFeature();
+  renderCatGrid();
+  renderNewIn();
+  renderBrandRow();
+  renderFootShop();
+  buildDestSelect();
+  if (window.NBUI) window.NBUI.scan();
 }
 
 function applyCopy(){
@@ -488,58 +596,48 @@ function applyCopy(){
     var val = t(node.dataset.i18n, baseline[node.dataset.i18n]);
     if (val != null) node.innerHTML = val;
   });
-  if (CATALOG) {
-    buildDestSelect();
-    renderNav(); renderHeroTiles(); renderCatGrid(); renderNewIn();
-    renderLabels(); renderFootShop();
-    document.getElementById("kvDest").textContent = CATALOG.countries.length;
-  }
+  var q = document.getElementById("qInput");
+  if (q) q.placeholder = t("searchPh", q.placeholder);
+  if (CATALOG) renderAll();
   document.title = "Nordbelle — Selected labels, shipped to Europe";
 }
 
 function refreshWA(){
   var msg = "Hi! I'd like to ask about your catalogue.";
   var link = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
-  ["waHead","waMobile"].forEach(function(id){
+  ["waHead","waMobile","waBand"].forEach(function(id){
     var n = document.getElementById(id);
-    if (n) n.setAttribute("href", link);
+    if (n) { n.setAttribute("href", link); n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener"); }
   });
 }
 
-/* 埋点 */
 function track(type, extra){
   var payload = Object.assign({ type:type, path:location.pathname, locale:"en", currency:currency, dest:dest }, extra || {});
-  /* 默认不发：这是纯静态站，没有收集端，每条交互发一次 beacon 只会让主机日志里
-     出现一片 405，排查真正的 404 时非常碍事。将来接了统计后端，在页面里设
-     window.__EVENTS_ENDPOINT__="/api/e" 就会自动生效，不用改这里。 */
   if (window.__EVENTS_ENDPOINT__ && navigator.sendBeacon) {
     try { navigator.sendBeacon(window.__EVENTS_ENDPOINT__, new Blob([JSON.stringify(payload)], {type:"application/json"})); } catch(e){}
   }
   if (window.__DEBUG_EVENTS__) console.log("[event]", payload);
 }
 
-/* ============================================================
-   绑定
-   ============================================================ */
 document.getElementById("destSel").addEventListener("change", function(e){
   dest = e.target.value;
-  currency = ccyFor(dest);          // 币种跟随国家，不手选
-  if (CATALOG) renderNewIn();
+  currency = ccyFor(dest);
+  if (CATALOG) {
+    renderHero(); renderFeature(); renderNewIn(); buildDestSelect();
+    if (window.NBUI) window.NBUI.scan();
+  }
   track("dest_switch", { dest: dest, currency: currency });
 });
 
-/* ============================================================
-   启动
-   ============================================================ */
 fetch("data/catalog.json", { cache:"no-store" })
-  .then(function(r){ return r.json(); })
+  .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(function(data){
     CATALOG = data;
-    /* 访客国家：正式站由 Cloudflare CF-IPCountry 注入；预览站用 URL 或默认 DE 兜底 */
     var q = new URLSearchParams(location.search);
     var qd = (q.get("dest") || "").toUpperCase();
     if (qd && CATALOG.countries.indexOf(qd) >= 0) dest = qd;
     else if (CATALOG.countries.indexOf("DE") >= 0) dest = "DE";
+    else dest = CATALOG.countries[0] || "DE";
     currency = ccyFor(dest);
     applyCopy();
     refreshWA();
@@ -547,7 +645,7 @@ fetch("data/catalog.json", { cache:"no-store" })
   })
   .catch(function(err){
     document.getElementById("newCards").innerHTML =
-      '<div class="empty"><b>Catalogue failed to load</b>' +
+      '<div class="empty" style="grid-column:1/-1"><b>Catalogue failed to load</b>' +
       'data/catalog.json is missing or invalid. Run tools/export_catalog.py.</div>';
     console.error(err);
   });
