@@ -320,6 +320,11 @@ h1,h2,h3,h4{font-weight:800; letter-spacing:-.03em; line-height:1.08}
 .detail-shot{display:block; aspect-ratio:1/1; padding:10px; overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:16px; cursor:zoom-in; transition:transform .28s var(--ease), border-color .2s, box-shadow .25s}
 .detail-shot:hover{transform:translateY(-3px); border-color:#c7d3ea; box-shadow:var(--shadow-md)}
 .detail-shot img{width:100%; height:100%; object-fit:contain; mix-blend-mode:multiply}
+/* 详情页文本（英文尺码表等）：保留换行；内容为空时整块不占位 */
+.detail-text{margin:0 0 20px; padding:16px 18px; overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:16px; white-space:pre; font-size:14.5px; line-height:1.8; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.detail-text:empty{display:none}
+.detail-text:last-child{margin-bottom:0}
+.detail-grid:empty{display:none}
 .related{padding:44px 0 70px; border-top:1px solid var(--line); margin-top:34px}
 .related h2{margin:0 0 4px; font-size:clamp(23px,2.4vw,30px)}
 .related p.k{margin:0 0 20px; font-size:13px; color:var(--muted)}

@@ -97,6 +97,7 @@
 
   <section class="pdp-details" id="pdpDetails" hidden>
     <h2 data-i18n="detailH2">Product details</h2>
+    <div class="detail-text" id="detailText" hidden></div>
     <div class="detail-grid" id="detailGrid"></div>
   </section>
 
@@ -422,7 +423,12 @@ function renderDetails(){
   var list = PRODUCT.details || [];
   var alt = PRODUCT.name[lang] || PRODUCT.name.en;
   grid.innerHTML = "";
-  if (!list.length) { sec.hidden = true; return; }
+  /* 详情页文本（英文尺码表等，2026-12-17 客户）：纯文本块，保留换行与列对齐 */
+  var txt = String(PRODUCT.detailText || "").trim();
+  var tbox = document.getElementById("detailText");
+  tbox.textContent = txt;
+  tbox.hidden = !txt;
+  if (!list.length && !txt) { sec.hidden = true; return; }
   list.forEach(function(src, i){
     var b = el("button", "detail-shot");
     b.type = "button";
