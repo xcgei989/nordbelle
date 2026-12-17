@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop — Nordbelle</title>
 <meta name="description" content="Browse by product type, then by brand. Prices are calculated per destination country with shipping and duties included.">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -411,6 +413,10 @@ function isScopeEmpty(){
 }
 function matchesQuery(p, q){
   if (!q) return true;
+  /* 搜索关键词统一转小写再比（2026-12-17 客户搜 NIKE 0 条：hay 是小写、q 原样大写，
+     indexOf 永远找不到）。多个词用空格分开，每个词都要命中。 */
+  q = String(q).trim().toLowerCase();
+  if (!q) return true;
   var hay = [
     (p.name && (p.name.en || "")), (p.name && (p.name.de || "")),
     (p.meta && (p.meta.en || "")), p.brandName || "", p.brand || "", p.ref || ""
@@ -420,8 +426,9 @@ function matchesQuery(p, q){
     if (top.slug === p.cat) sub = top;
     top.children.forEach(function(c){ if (c.slug === p.cat) { sub = top; hay += " " + catName(c) + " " + catName(top); } });
   });
-  if (sub && hay.toLowerCase().indexOf(q) < 0) hay += " " + catName(sub);
-  return hay.toLowerCase().indexOf(q) >= 0;
+  hay = hay.toLowerCase();
+  if (sub) hay += " " + catName(sub).toLowerCase();
+  return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
 }
 function visibleProducts(){
   var slugs = scopeSlugs(state.cat);
