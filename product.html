@@ -282,6 +282,10 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeL
 document.getElementById("lbClose").addEventListener("click", function(e){ e.stopPropagation(); closeLightbox(); });
 
 var galleryFor = null;
+/* 当前画廊的操作口（renderGallery 里赋值）：pick(i) 按缩略图切图；
+   showSku(src, fb) 把主图切到某条 SKU 绑的颜色图（点规格时用，2026-12-17 客户）。
+   没有主图（占位状态）时为 null。 */
+var GAL = null;
 function galleryKey(){
   return PRODUCT.id + ((PRODUCT.photos || []).length ? "" : "|" + lang);
 }
@@ -291,6 +295,7 @@ function renderGallery(){
   var alt = PRODUCT.name[lang] || PRODUCT.name.en;
 
   if (!photos.length) {
+    GAL = null;
     shot.className = "shot";
     shot.innerHTML = "";
     shot.appendChild(el("span", "mark", (PRODUCT.brandName || "?").charAt(0)));
@@ -316,8 +321,9 @@ function renderGallery(){
     btns.forEach(function(b, j){ b.classList.toggle("on", j === i); });
   }
   main.addEventListener("click", function(){
-    var p = photos[cur] || photos[0];
+    var p = cur >= 0 ? photos[cur] : null;
     if (p) openLightbox(p.f || p.t, alt);
+    else if (main.src) openLightbox(main.src, alt);
   });
   photos.forEach(function(p, i){
     var b = el("button", "pdp-thumb");
@@ -335,6 +341,21 @@ function renderGallery(){
   });
   shot.appendChild(strip);
   pick(0);
+  GAL = {
+    pick: pick,
+    showSku: function(src, fb){
+      /* SKU 颜色图是主图的副本、不在下方缩略图条里，所以缩略图都不高亮；
+         大图若加载失败退回 400 缩略图，再不行回到封面。 */
+      cur = -1;
+      main.onerror = function(){
+        main.onerror = null;
+        if (fb && main.src.indexOf(fb) < 0) main.src = fb;
+        else main.src = photos[0].t || photos[0].f;
+      };
+      main.src = src;
+      btns.forEach(function(b){ b.classList.remove("on"); });
+    }
+  };
 }
 
 var skusFor = null, detailsFor = null;
@@ -376,6 +397,15 @@ function renderSkus(){
     });
   }
   var codeLine = el("p", "sku-code");
+  /* 点规格（颜色/尺码）时把左边主图切到这条 SKU 绑的颜色图（2026-12-17 客户）。
+     先取整件规格都满足的那条；没绑图（t 为空）就保持主图不动。
+     t 是 400 缩略图，同目录下有同名大图 sku_XX.webp（发布时一起拷的），换后缀拿大图。 */
+  function showColorImage(){
+    var hit = matchSku();
+    if (!hit || !hit.t || !GAL) return;
+    var full = hit.t.replace(/_400\.webp$/i, ".webp");
+    GAL.showSku(full, hit.t);
+  }
   function refresh(){
     keys.forEach(function(k){
       (groups[k] || []).forEach(function(o){
@@ -403,7 +433,7 @@ function renderSkus(){
       var b = el("button", "sku-pill", v);
       b.type = "button";
       b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function(){ picked[k] = v; refresh(); });
+      b.addEventListener("click", function(){ picked[k] = v; refresh(); showColorImage(); });
       row.appendChild(b);
       groups[k].push({ val: v, btn: b });
     });
