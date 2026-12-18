@@ -316,26 +316,23 @@ function renderCatTree(){
 }
 
 function brandsForScope(){
+  /* 品牌和数量直接从商品清单里数（2026-12-18 客户：鞋类页 CHANEL 显示 52、NIKE 28，
+     实际只有 26 / 14）。原因：brand_by_cat 里既有父类聚合又有子类明细，旧代码按
+     scopeSlugs 把两者都加了一遍 → 数量翻倍；Shop all 更是把整张表全加一遍。
+     按当前范围筛商品来数，数量永远和右侧商品卡一致。 */
   var slugs = scopeSlugs(state.cat);
-  if (!slugs) {
-    var seen = {}, out = [];
-    Object.keys(CATALOG.brand_by_cat).forEach(function(k){
-      CATALOG.brand_by_cat[k].forEach(function(b){
-        if (seen[b.slug]) { seen[b.slug].n += b.n; }
-        else { seen[b.slug] = { slug:b.slug, name:b.name, tier:b.tier, n:b.n }; out.push(seen[b.slug]); }
-      });
-    });
-    return out.sort(function(a,b){ return b.n - a.n || a.name.localeCompare(b.name); });
-  }
   var bucket = {};
-  slugs.forEach(function(slug){
-    (CATALOG.brand_by_cat[slug] || []).forEach(function(b){
-      if (bucket[b.slug]) bucket[b.slug].n += b.n;
-      else bucket[b.slug] = { slug:b.slug, name:b.name, tier:b.tier, n:b.n };
-    });
+  CATALOG.products.forEach(function(p){
+    if (!p.brand) return;
+    if (slugs && slugs.indexOf(p.cat) < 0) return;
+    if (bucket[p.brand]) bucket[p.brand].n += 1;
+    else bucket[p.brand] = { slug:p.brand, name:p.brandName || p.brand, n:1 };
   });
   return Object.keys(bucket).map(function(k){ return bucket[k]; })
-    .sort(function(a,b){ return b.n - a.n || a.name.localeCompare(b.name); });
+    .sort(function(a,b){
+      return String(a.name).localeCompare(String(b.name), "en", { sensitivity: "base" }) ||
+             (a.slug < b.slug ? -1 : 1);
+    });
 }
 
 function renderBrands(){
@@ -345,14 +342,9 @@ function renderBrands(){
   box.parentNode.style.display = list.length ? "" : "none";
   if (!list.length) return;
 
-  var tierLabel = { luxury:t("tierLuxury","Luxury"), premium:t("tierPremium","Premium"),
-                    sport:t("tierSport","Sport"), other:t("tierOther","Other") };
-  var currentTier = null;
+  /* 纯 A→Z 排序，不再按 Luxury / Sport / Premium 分段
+     （2026-12-18 客户：分组把列表切得乱七八糟，按首字母排就行）。 */
   list.forEach(function(b){
-    if (b.tier !== currentTier) {
-      currentTier = b.tier;
-      box.appendChild(el("div", "tier", tierLabel[b.tier] || ""));
-    }
     var lab = el("label");
     var inp = document.createElement("input");
     inp.type = "checkbox"; inp.checked = state.brands.indexOf(b.slug) >= 0;
