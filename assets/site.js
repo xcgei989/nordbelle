@@ -204,14 +204,16 @@
       } catch (e) { finish(""); }
     });
   }
+  var geoP = null;
   function nbDetect(timeoutMs){
     var cached = nbNorm(nbSessGet(NB_GEO_KEY));
     if (cached) return Promise.resolve(cached === "??" ? "" : cached);
+    if (geoP) return geoP;
     var per = Math.max(500, timeoutMs || 1200);
     var trace = (location.protocol === "http:" || location.protocol === "https:")
       ? nbFetchText(location.origin + "/cdn-cgi/trace", per)
       : Promise.resolve("");
-    return trace.then(function(t){
+    geoP = trace.then(function(t){
       var m = /(?:^|\n)loc=([A-Za-z]{2})(?:\r?\n|$)/.exec(t || "");
       var cc = m ? nbNorm(m[1]) : "";
       if (cc && cc !== "XX" && cc !== "T1") return cc;
@@ -222,6 +224,7 @@
       nbSessSet(NB_GEO_KEY, "??");   /* remember the miss for this tab, do not re-probe */
       return "";
     }).catch(function(){ return ""; });
+    return geoP;
   }
   function nbRemember(cc){
     cc = nbNorm(cc);
@@ -245,7 +248,11 @@
     resolve: nbResolve,
     remember: nbRemember,
     stored: nbStored,
-    detect: nbDetect
+    detect: nbDetect,
+    /* 2026-12-18：三页都在 catalog 拉回来之后才调 resolve()，而 IP 探测要跨境请求
+       /cdn-cgi/trace（1.2s 超时 + 可能再等 api.country.is），串在后面等于白等 1–3 秒。
+       页面脚本一加载就 warm() 先发起探测，和 catalog 下载并行；resolve() 复用同一个 Promise。 */
+    warm: function(ms){ try { nbDetect(ms || 1200); } catch (e) {} }
   };
 
   window.NBDelivery = {

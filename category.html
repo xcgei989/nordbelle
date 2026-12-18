@@ -595,7 +595,9 @@ window.NBSetQuery = function(q){
   if (window.NBUI) window.NBUI.scan();
 };
 
-fetch("data/catalog.json", { cache:"no-store" }).then(function(r){
+/* 2026-12-18：去掉 no-store（每次导航都整份重下 400KB）+ IP 探测提前并行发起 */
+if (window.NBGeo && window.NBGeo.warm) window.NBGeo.warm(1200);
+fetch("data/catalog.json").then(function(r){
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }).then(function(data){

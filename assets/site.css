@@ -271,13 +271,14 @@ h1,h2,h3,h4{font-weight:800; letter-spacing:-.03em; line-height:1.08}
 /* ---------- product page ---------- */
 .pdp{display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:36px; padding:24px 0 56px; align-items:start}
 .gallery{min-width:0}
-.pdp .shot{position:relative; display:grid; place-items:center; overflow:hidden; aspect-ratio:1/1; background:linear-gradient(160deg,#f4f7fd,#e8effc); border:1px solid var(--line); border-radius:22px}
+.pdp .shot{position:relative; display:grid; place-items:center; overflow:hidden; aspect-ratio:1/1; background:linear-gradient(160deg,#f4f7fd,#e8effc); border:1px solid var(--line); border-radius:22px; touch-action:pan-y}
 .pdp .shot .mark{font-size:clamp(72px,9vw,120px); font-weight:800; color:#c9d6ef; letter-spacing:-.04em}
 .pdp .shot .pending{position:absolute; left:16px; bottom:14px; font-size:10.5px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
 .pdp .shot.has-img{display:flex; flex-direction:column; align-items:stretch; aspect-ratio:auto; background:#fff}
-.pdp .shot .pdp-main{width:100%; aspect-ratio:1/1; object-fit:contain; padding:14px; cursor:zoom-in; mix-blend-mode:multiply; transition:transform .5s var(--ease)}
+.pdp .shot .pdp-main{width:100%; aspect-ratio:1/1; object-fit:contain; padding:14px; cursor:zoom-in; mix-blend-mode:multiply; transition:transform .5s var(--ease); -webkit-user-drag:none; user-select:none; -webkit-user-select:none}
+.pdp .pdp-count{position:absolute; top:12px; right:12px; z-index:2; padding:3px 9px; border-radius:999px; background:rgba(11,18,32,.62); color:#fff; font-size:11.5px; font-weight:700; line-height:1.45; letter-spacing:.02em; font-variant-numeric:tabular-nums; pointer-events:none}
 .pdp .shot .pdp-main:hover{transform:scale(1.025)}
-.pdp .pdp-thumbs{width:100%; display:flex; gap:8px; padding:10px; overflow-x:auto; background:#f8faff; border-top:1px solid var(--line)}
+.pdp .pdp-thumbs{width:100%; display:flex; gap:8px; padding:10px; overflow-x:auto; background:#f8faff; border-top:1px solid var(--line); touch-action:pan-x; -webkit-overflow-scrolling:touch}
 .pdp .pdp-thumb{flex:0 0 auto; width:58px; height:58px; padding:3px; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; transition:border-color .2s, box-shadow .2s}
 .pdp .pdp-thumb img{width:100%; height:100%; object-fit:contain; mix-blend-mode:multiply}
 .pdp .pdp-thumb.on{border-color:var(--blue); box-shadow:0 0 0 2px rgba(29,78,216,.18)}
@@ -482,6 +483,13 @@ h1,h2,h3,h4{font-weight:800; letter-spacing:-.03em; line-height:1.08}
   .pdp-details{padding-top:24px}
   .detail-grid{grid-template-columns:repeat(2,1fr); gap:10px}
   .detail-shot{border-radius:13px; padding:6px}
+  /* 2026-12-18 手机尺码表：6 列在 390px 屏原来 nowrap 撑出屏幕、被 body 溢出裁掉看不到；
+     收窄内边距、允许表头/单元格换行，让整张表在手机宽度内完整显示 */
+  .detail-text.plain{padding:12px 13px; font-size:13px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible}
+  .size-wrap{overflow-x:visible; border-radius:13px}
+  .size-table{font-size:12px; line-height:1.4; table-layout:fixed}
+  .size-table th,.size-table td{padding:7px 4px; white-space:normal; overflow-wrap:anywhere; word-break:break-word; vertical-align:middle}
+  .size-table th{padding:8px 3px; font-size:10px; letter-spacing:.02em}
   .related{padding:28px 0 40px; margin-top:16px}
   .related .list-cards{grid-template-columns:repeat(2,1fr)}
   .lightbox{padding:12px}

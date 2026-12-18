@@ -302,6 +302,10 @@ var GAL = null;
 function galleryKey(){
   return PRODUCT.id + ((PRODUCT.photos || []).length ? "" : "|" + lang);
 }
+/* 2026-12-18：手机屏（≤760px 与 site.css 断点一致）走 400 缩略图，桌面仍用 800 大图 */
+function smallScreen(){
+  return !!(window.matchMedia && window.matchMedia("(max-width:760px)").matches);
+}
 function renderGallery(){
   var shot = document.getElementById("pdpShot");
   var photos = PRODUCT.photos || [];
@@ -321,19 +325,62 @@ function renderGallery(){
 
   var main = el("img", "pdp-main");
   main.alt = alt;
+  main.decoding = "async";
   shot.appendChild(main);
+
+  /* 手机屏幕小、链路慢：主图先用 400 缩略图（10–25KB），桌面仍用 800 大图；
+     点大图进灯箱时再取 800 原图。2026-12-18 客户反馈手机点图要等一二十秒。 */
+  function mainSrcOf(p){ return smallScreen() ? (p.t || p.f) : (p.f || p.t); }
+
+  var countEl = el("span", "pdp-count", "");
+  shot.appendChild(countEl);
 
   var strip = el("div", "pdp-thumbs");
   var btns = [];
-  var cur = 0;
+  var cur = 0, preT = null, swipeAt = 0;
   function pick(i){
+    var n = photos.length;
+    i = ((i % n) + n) % n;
     var p = photos[i];
     cur = i;
-    main.onerror = function(){ main.onerror = null; main.src = p.t || ""; };
-    main.src = p.f || p.t;
+    var big = mainSrcOf(p);
+    var fb = big === p.t ? p.f : p.t;
+    main.onerror = function(){
+      main.onerror = null;
+      if (fb && fb !== big) { big = fb; main.src = fb; }
+    };
+    main.src = big;
     btns.forEach(function(b, j){ b.classList.toggle("on", j === i); });
+    countEl.textContent = (i + 1) + " / " + n;
+    /* 预加载左右相邻两张：滑到/点到下一张时已经在浏览器缓存里 */
+    clearTimeout(preT);
+    preT = setTimeout(function(){
+      [i + 1, i - 1].forEach(function(k){
+        var q = photos[((k % n) + n) % n];
+        if (q && q !== p) { var pim = new Image(); pim.src = mainSrcOf(q); }
+      });
+    }, 150);
   }
+  /* 手机左右滑动翻图（竖向滚动照常）；滑完 400ms 内忽略 click，免得顺手弹灯箱 */
+  var tx = null, ty = 0, tt = 0;
+  shot.addEventListener("touchstart", function(e){
+    if (!e.touches || e.touches.length !== 1) { tx = null; return; }
+    /* 手指按在底部缩略图条上：那是横向滚动缩略图，不算翻图手势 */
+    if (e.target && e.target.closest && e.target.closest(".pdp-thumbs")) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now();
+  }, { passive: true });
+  shot.addEventListener("touchend", function(e){
+    if (tx == null) return;
+    var t0 = (e.changedTouches && e.changedTouches[0]) || null;
+    var dx = t0 ? t0.clientX - tx : 0, dy = t0 ? t0.clientY - ty : 0, dt = Date.now() - tt;
+    tx = null;
+    if (photos.length > 1 && Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900) {
+      swipeAt = Date.now();
+      pick((cur < 0 ? 0 : cur) + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
   main.addEventListener("click", function(){
+    if (Date.now() - swipeAt < 400) return;
     var p = cur >= 0 ? photos[cur] : null;
     if (p) openLightbox(p.f || p.t, alt);
     else if (main.src) openLightbox(main.src, alt);
@@ -344,6 +391,7 @@ function renderGallery(){
     b.setAttribute("aria-label", alt + " — " + (i + 1));
     var im = el("img");
     im.loading = "lazy";
+    im.decoding = "async";
     im.alt = "";
     im.onerror = function(){ im.onerror = null; im.src = p.f; };
     im.src = p.t || p.f;
@@ -353,19 +401,23 @@ function renderGallery(){
     btns.push(b);
   });
   shot.appendChild(strip);
+  if (photos.length < 2) countEl.hidden = true;
   pick(0);
   GAL = {
     pick: pick,
     showSku: function(src, fb){
       /* SKU 颜色图是主图的副本、不在下方缩略图条里，所以缩略图都不高亮；
-         大图若加载失败退回 400 缩略图，再不行回到封面。 */
+         大图若加载失败退回 400 缩略图，再不行回到封面。手机先用 400（fb）省流量。 */
       cur = -1;
+      countEl.textContent = "";
+      var first = smallScreen() ? (fb || src) : src;
+      var alt2 = first === src ? fb : src;
       main.onerror = function(){
         main.onerror = null;
-        if (fb && main.src.indexOf(fb) < 0) main.src = fb;
+        if (alt2 && main.src.indexOf(alt2) < 0) main.src = alt2;
         else main.src = photos[0].t || photos[0].f;
       };
-      main.src = src;
+      main.src = first;
       btns.forEach(function(b){ b.classList.remove("on"); });
     }
   };
@@ -531,8 +583,13 @@ function renderDetails(){
     b.setAttribute("aria-label", alt + " " + (i + 1));
     var im = el("img");
     im.loading = "lazy";
+    im.decoding = "async";
     im.alt = alt + " " + (i + 1);
-    im.src = src;
+    /* 2026-12-18：手机先用 400 缩略图（10–25KB）铺详情格，点开灯箱再看 800 原图 */
+    var th = (PRODUCT.detailThumbs || [])[i];
+    var small = (th && smallScreen()) ? th : src;
+    im.onerror = function(){ im.onerror = null; if (small !== src) im.src = src; };
+    im.src = small;
     b.appendChild(im);
     b.addEventListener("click", function(){ openLightbox(src, alt); });
     grid.appendChild(b);
@@ -719,6 +776,7 @@ function card(p){
     im.src = p.img;
     im.alt = p.name[lang] || p.name.en;
     im.loading = "lazy";
+    im.decoding = "async";
     im.onerror = function(){ im.remove(); ph.appendChild(el("span", null, (p.brandName || "N").charAt(0))); };
     ph.appendChild(im);
   } else {
@@ -830,7 +888,9 @@ function resolveDest(){
   return Promise.resolve(CATALOG.countries[0] || "DE");
 }
 
-fetch("data/catalog.json", { cache:"no-store" })
+/* 2026-12-18：去掉 no-store（每次导航整份重下 400KB）+ IP 探测提前并行发起 */
+if (window.NBGeo && window.NBGeo.warm) window.NBGeo.warm(1200);
+fetch("data/catalog.json")
   .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(function(data){
     CATALOG = data;
