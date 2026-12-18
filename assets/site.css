@@ -248,7 +248,10 @@ h1,h2,h3,h4{font-weight:800; letter-spacing:-.03em; line-height:1.08}
 .sort select:focus{border-color:#9db7f5; outline:none; box-shadow:0 0 0 3px rgba(29,78,216,.12)}
 .lay{display:grid; grid-template-columns:236px 1fr; gap:30px; align-items:start}
 .f-toggle{display:none}
-.filters{position:sticky; top:148px; padding:18px 18px 8px; background:#fff; border:1px solid var(--line); border-radius:18px}
+.filters{position:sticky; top:148px; max-height:calc(100vh - 168px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#c9d4e8 transparent; padding:18px 18px 8px; background:#fff; border:1px solid var(--line); border-radius:18px}
+.filters::-webkit-scrollbar{width:6px}
+.filters::-webkit-scrollbar-thumb{background:#d5deee; border-radius:3px}
+.filters::-webkit-scrollbar-track{background:transparent}
 .fgroup{padding:0 0 16px; margin-bottom:16px; border-bottom:1px solid var(--line)}
 .fgroup:last-child{margin-bottom:0; border-bottom:0}
 .fgroup h4{margin:0 0 11px; font-size:10.5px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--muted)}
@@ -372,7 +375,7 @@ h1,h2,h3,h4{font-weight:800; letter-spacing:-.03em; line-height:1.08}
   .list-cards{grid-template-columns:repeat(3,1fr); gap:14px}
   .fgrid{grid-template-columns:1.4fr 1fr 1fr 1fr; gap:24px}
   .lay{grid-template-columns:1fr; gap:20px}
-  .filters{position:static; display:grid; grid-template-columns:repeat(3,1fr); gap:22px; padding:18px}
+  .filters{position:static; max-height:none; overflow:visible; display:grid; grid-template-columns:repeat(3,1fr); gap:22px; padding:18px}
   .fgroup{padding:0; margin:0; border:0}
   .pdp{grid-template-columns:1fr 1fr; gap:22px}
   .related .list-cards{grid-template-columns:repeat(3,1fr)}
