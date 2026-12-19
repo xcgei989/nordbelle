@@ -411,7 +411,7 @@ function matchesQuery(p, q){
   if (!q) return true;
   var hay = [
     (p.name && (p.name.en || "")), (p.name && (p.name.de || "")),
-    (p.meta && (p.meta.en || "")), p.brandName || "", p.brand || "", p.ref || ""
+    (p.meta && (p.meta.en || "")), p.brandName || "", p.brand || "", p.ref || "", p.model || ""
   ].join(" ").toLowerCase();
   var sub = null;
   CATALOG.tree.forEach(function(top){

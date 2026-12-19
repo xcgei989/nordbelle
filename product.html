@@ -166,7 +166,7 @@ var DICT = {
     acc1:"Details", acc2:"Shipping &amp; duties",
     relH2:"More from this category",
     detailH2:"Product details", skuCode:"Item no. ",
-    kBrand:"Label", kType:"Product type", kRef:"Reference",
+    kBrand:"Label", kType:"Product type", kRef:"Reference", kId:"ID",
     priceNote:"Price includes shipping & duties to ",
     shipBody:"Quoted per destination country and weight band, consolidated and tracked. Import VAT and duty are already inside the price — nothing is collected on delivery.",
     etaPrefix:"Arrives approx. ", items:"items",
@@ -758,6 +758,8 @@ function renderProduct(){
   var sub = findCat(PRODUCT.cat);
   if (sub) row(t("kType", "Product type"), catName(sub));
   row(t("kRef", "Reference"), PRODUCT.ref || PRODUCT.id.toUpperCase());
+  /* 型号 / 搜索码（2026-12-19 客户）：Details 区显示「ID 140154」 */
+  if (PRODUCT.model) row(t("kId", "ID"), PRODUCT.model);
 
   document.getElementById("shipBody").textContent = t("shipBody", "");
 
