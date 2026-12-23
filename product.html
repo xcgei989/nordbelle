@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product | Nordbelle</title>
+<meta name="description" content="Trade catalogue item — price includes shipping and duties to your delivery country.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<div class="util">
+  <div class="wrap">
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 10 days</span></span>
+    <label class="udest">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+      <select id="destSel" aria-label="Deliver to"></select>
+      <span class="ccy" id="destCcy">EUR</span>
+    </label>
+  </div>
+</div>
+
+<header class="site-head" id="siteHead">
+  <div class="wrap mast">
+    <a class="logo" href="index.html"><i>N</i>Nordbelle</a>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="qInput" type="search" placeholder="Search pieces, labels or product types…" aria-label="Search">
+    </form>
+    <div class="head-actions">
+      <a class="btn btn-soft btn-sm" id="waHead" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+        <span data-i18n="headWa">WhatsApp</span>
+      </a>
+      <a class="btn btn-blue btn-sm browse-head" href="category.html" data-i18n="headBrowse">Browse catalogue</a>
+    </div>
+  </div>
+  <nav class="rail" aria-label="Categories"><div class="wrap" id="catRail"></div></nav>
+</header>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol id="crumbs"></ol></nav>
+</div>
+
+<main class="wrap">
+  <div class="pdp">
+    <div class="gallery">
+      <div class="shot" id="pdpShot">
+        <span class="mark" id="pdpMark">—</span>
+        <span class="pending" data-i18n="pending">Photography pending</span>
+      </div>
+    </div>
+
+    <div class="info">
+      <p class="brandline" id="pBrand">—</p>
+      <h1 id="pTitle">—</h1>
+      <p class="sub" id="pSub"></p>
+
+      <div class="price" id="pPrice">—</div>
+      <div class="promo" id="pPromo" hidden>
+        <div class="promo-hd">
+          <span class="promo-ico" id="promoIco">🎄</span>
+          <span class="promo-name" id="promoName"></span>
+          <span class="promo-off" id="promoOff"></span>
+        </div>
+        <div class="promo-ft">
+          <span class="promo-msg" id="promoMsg"></span>
+          <span class="promo-cd"><i class="promo-dot"></i><span id="promoCd"></span></span>
+        </div>
+      </div>
+      <p class="pnote" id="pNote"></p>
+
+      <div class="skus" id="pdpSkus" hidden></div>
+
+      <div class="deliver">
+        <div class="hd">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+          <span data-i18n="delTitle">Estimated delivery</span>
+        </div>
+        <p class="ln">
+          <b id="delDays">—</b>
+          <span data-i18n="delDaysWord">days</span>
+          <span data-i18n="delTo">to</span>
+          <select id="delCountry" aria-label="Destination country"></select>
+        </p>
+        <p class="dates" id="etaDates"></p>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-blue btn-primary" id="waMain" href="#">
+          <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm5.1 13.6c-.2.6-1.2 1.2-2 1.3-.5.1-1.2 0-2.5-.6a11 11 0 0 1-4.4-4.2c-.6-1-.9-1.8-.8-2.5.1-.7.6-1.5 1.1-1.8.3-.2.7-.1.9.2l.9 1.5c.1.3.1.5-.1.8l-.4.5c-.2.2-.2.4 0 .7.5.8 1.3 1.6 2.1 2.1.3.2.5.2.7 0l.5-.5c.2-.2.5-.3.8-.1l1.5.9c.4.2.4.6.2 1z"/></svg>
+          <span data-i18n="cta">Enquire on WhatsApp</span>
+        </a>
+      </div>
+      <p class="fine" data-i18n="fine">No online checkout — we confirm stock and shipping personally, usually within one business day.</p>
+
+      <details class="acc" open>
+        <summary><span data-i18n="acc1">Details</span></summary>
+        <div class="body"><dl class="spec" id="spec"></dl></div>
+      </details>
+      <details class="acc">
+        <summary><span data-i18n="acc2">Shipping &amp; duties</span></summary>
+        <div class="body" id="shipBody"></div>
+      </details>
+    </div>
+  </div>
+
+  <section class="pdp-details" id="pdpDetails" hidden>
+    <h2 data-i18n="detailH2">Product details</h2>
+    <div class="detail-text" id="detailText" hidden></div>
+    <div class="detail-grid" id="detailGrid"></div>
+  </section>
+
+  <section class="related" id="relatedSec">
+    <h2 data-i18n="relH2">More from this category</h2>
+    <p class="k" id="relSub"></p>
+    <div class="list-cards" id="relCards"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="bottom" style="margin-top:0">
+      <span>© 2026 Nordbelle</span>
+      <span class="lang" data-i18n="footNote">Presentation site · no online payment</span>
+    </div>
+  </div>
+</footer>
+
+<div class="mbar">
+  <a class="btn btn-soft" href="index.html" data-i18n="headHome">Home</a>
+  <a class="btn btn-blue" id="waMobile" href="#">
+    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+    <span data-i18n="ctaShort">Ask on WhatsApp</span>
+  </a>
+</div>
+
+<!-- click/tap image to enlarge; click anywhere or press Esc to close -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged image">
+  <img id="lbImg" alt="">
+  <button class="lb-close" id="lbClose" type="button" aria-label="Close">&times;</button>
+</div>
+
+<script src="assets/site.js"></script>
+<script>
+var CATALOG = null, PRODUCT = null;
+var WA_NUMBER = "447743059068";
+var lang = "en", currency = "EUR", dest = "DE";
+var baseline = {};
+
+document.querySelectorAll("[data-i18n]").forEach(function(el){ baseline[el.dataset.i18n] = el.innerHTML; });
+
+var DICT = {
+  en:{
+    utilB:"Duties included",
+    topbar:"Prices include shipping &amp; duties · Delivery from 10 days",
+    headWa:"WhatsApp", headBrowse:"Browse catalogue", headHome:"Home",
+    ctaShort:"Ask on WhatsApp",
+    pending:"Photography pending",
+    delTitle:"Estimated delivery", delDaysWord:"days", delTo:"to",
+    cta:"Enquire on WhatsApp",
+    fine:"No online checkout — we confirm stock and shipping personally, usually within one business day.",
+    acc1:"Details", acc2:"Shipping &amp; duties",
+    relH2:"More from this category",
+    detailH2:"Product details", skuCode:"Item no. ",
+    kBrand:"Label", kType:"Product type", kRef:"Reference", kId:"ID",
+    priceNote:"Price includes shipping & duties to ",
+    shipBody:"Quoted per destination country and weight band, consolidated and tracked. Import VAT and duty are already inside the price — nothing is collected on delivery.",
+    etaPrefix:"Arrives approx. ", items:"items",
+    footNote:"Presentation site · no online payment",
+    noProd:"Product not found", noProdS:"This reference is not in the current catalogue.",
+    searchPh:"Search pieces, labels or product types…", navAll:"Shop all",
+    dutiesIncl:"duties included"
+  }
+};
+
+function t(key, fallback){
+  var d = DICT.en || {};
+  if (d[key] != null) return d[key];
+  if (fallback != null) return fallback;
+  return baseline[key] != null ? baseline[key] : key;
+}
+var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
+function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
+function money(v){
+  var dec = currency === "EUR" ? 0 : 2;
+  return new Intl.NumberFormat("en-IE",
+    { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
+}
+function priceLabel(lo, hi){
+  if (lo == null) return "—";
+  if (hi == null || hi === lo) return money(lo);
+  return money(lo) + " – " + money(hi);
+}
+function fmtDate(days){
+  /* Business-day ETA: skip Sat/Sun + China public holidays (see assets/site.js). */
+  if (window.NBDelivery) return window.NBDelivery.fmtDate(days);
+  var d = new Date(); d.setDate(d.getDate() + days);
+  return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short" }).format(d);
+}
+function el(tag, cls, txt){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+}
+function catName(c){ return c.name.en || c.name; }
+function cName(cc){ return (CATALOG.cname[cc] || {}).en || cc; }
+function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+
+function parentOf(slug){
+  var hit = null;
+  CATALOG.tree.forEach(function(top){
+    if (top.slug === slug) hit = top;
+    top.children.forEach(function(c){ if (c.slug === slug) hit = top; });
+  });
+  return hit;
+}
+function findCat(slug){
+  var found = null;
+  CATALOG.tree.forEach(function(top){
+    if (top.slug === slug) found = top;
+    top.children.forEach(function(c){ if (c.slug === slug) found = c; });
+  });
+  return found;
+}
+function topOf(slug){
+  return CATALOG.tree.find(function(top){
+    return top.slug === slug || top.children.some(function(c){ return c.slug === slug; });
+  }) || null;
+}
+function totalCount(){ return (CATALOG.products || []).length; }
+
+function renderRail(){
+  var rail = document.getElementById("catRail");
+  if (!rail || !CATALOG) return;
+  rail.innerHTML = "";
+  var activeTop = PRODUCT ? topOf(PRODUCT.cat) : null;
+  var all = el("a");
+  all.href = "category.html";
+  all.innerHTML = t("navAll", "Shop all") + " <b>" + totalCount() + "</b>";
+  rail.appendChild(all);
+  CATALOG.tree.forEach(function(top){
+    var a = el("a", activeTop && activeTop.slug === top.slug ? "on" : null);
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    a.innerHTML = catName(top) + " <b>" + (top.n || 0) + "</b>";
+    rail.appendChild(a);
+  });
+}
+
+function renderCrumbs(){
+  var ol = document.getElementById("crumbs");
+  ol.innerHTML = "";
+  function li(txt, href){
+    var n = el("li");
+    if (href) { var a = el("a", null, txt); a.href = href; n.appendChild(a); }
+    else n.textContent = txt;
+    ol.appendChild(n);
+  }
+  li(t("headHome", "Home"), "index.html"); ol.appendChild(el("li", null, "/"));
+  var top = parentOf(PRODUCT.cat);
+  if (top) {
+    li(catName(top), "category.html?cat=" + encodeURIComponent(top.slug));
+    ol.appendChild(el("li", null, "/"));
+  }
+  var sub = findCat(PRODUCT.cat);
+  if (sub && sub !== top) {
+    li(catName(sub), "category.html?cat=" + encodeURIComponent(sub.slug));
+    ol.appendChild(el("li", null, "/"));
+  }
+  ol.appendChild(el("li", null, PRODUCT.name[lang] || PRODUCT.name.en));
+}
+
+/* Click to zoom: open overlay, click anywhere or Esc to close */
+var LB = document.getElementById("lightbox");
+var LB_IMG = document.getElementById("lbImg");
+function openLightbox(src, alt){
+  if (!src) return;
+  LB_IMG.src = src;
+  LB_IMG.alt = alt || "";
+  LB.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeLightbox(){
+  if (LB.hidden) return;
+  LB.hidden = true;
+  LB_IMG.removeAttribute("src");
+  document.body.style.overflow = "";
+}
+LB.addEventListener("click", closeLightbox);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeLightbox(); });
+document.getElementById("lbClose").addEventListener("click", function(e){ e.stopPropagation(); closeLightbox(); });
+
+var galleryFor = null;
+/* 当前画廊的操作口（renderGallery 里赋值）：pick(i) 按缩略图切图；
+   showSku(src, fb) 把主图切到某条 SKU 绑的颜色图（点规格时用，2026-12-17 客户）。
+   没有主图（占位状态）时为 null。 */
+var GAL = null;
+function galleryKey(){
+  return PRODUCT.id + ((PRODUCT.photos || []).length ? "" : "|" + lang);
+}
+/* 2026-12-18：手机屏（≤760px 与 site.css 断点一致）走 400 缩略图，桌面仍用 800 大图 */
+function smallScreen(){
+  return !!(window.matchMedia && window.matchMedia("(max-width:760px)").matches);
+}
+function renderGallery(){
+  var shot = document.getElementById("pdpShot");
+  var photos = PRODUCT.photos || [];
+  var alt = PRODUCT.name[lang] || PRODUCT.name.en;
+
+  if (!photos.length) {
+    GAL = null;
+    shot.className = "shot";
+    shot.innerHTML = "";
+    shot.appendChild(el("span", "mark", (PRODUCT.brandName || "?").charAt(0)));
+    shot.appendChild(el("span", "pending", t("pending", "Photography pending")));
+    return;
+  }
+
+  shot.className = "shot has-img";
+  shot.innerHTML = "";
+
+  var main = el("img", "pdp-main");
+  main.alt = alt;
+  main.decoding = "async";
+  shot.appendChild(main);
+
+  /* 手机屏幕小、链路慢：主图先用 400 缩略图（10–25KB），桌面仍用 800 大图；
+     点大图进灯箱时再取 800 原图。2026-12-18 客户反馈手机点图要等一二十秒。 */
+  function mainSrcOf(p){ return smallScreen() ? (p.t || p.f) : (p.f || p.t); }
+
+  var countEl = el("span", "pdp-count", "");
+  shot.appendChild(countEl);
+
+  var strip = el("div", "pdp-thumbs");
+  var btns = [];
+  var cur = 0, preT = null, swipeAt = 0;
+  function pick(i){
+    var n = photos.length;
+    i = ((i % n) + n) % n;
+    var p = photos[i];
+    cur = i;
+    var big = mainSrcOf(p);
+    var fb = big === p.t ? p.f : p.t;
+    main.onerror = function(){
+      main.onerror = null;
+      if (fb && fb !== big) { big = fb; main.src = fb; }
+    };
+    main.src = big;
+    btns.forEach(function(b, j){ b.classList.toggle("on", j === i); });
+    countEl.textContent = (i + 1) + " / " + n;
+    /* 预加载左右相邻两张：滑到/点到下一张时已经在浏览器缓存里 */
+    clearTimeout(preT);
+    preT = setTimeout(function(){
+      [i + 1, i - 1].forEach(function(k){
+        var q = photos[((k % n) + n) % n];
+        if (q && q !== p) { var pim = new Image(); pim.src = mainSrcOf(q); }
+      });
+    }, 150);
+  }
+  /* 手机左右滑动翻图（竖向滚动照常）；滑完 400ms 内忽略 click，免得顺手弹灯箱 */
+  var tx = null, ty = 0, tt = 0;
+  shot.addEventListener("touchstart", function(e){
+    if (!e.touches || e.touches.length !== 1) { tx = null; return; }
+    /* 手指按在底部缩略图条上：那是横向滚动缩略图，不算翻图手势 */
+    if (e.target && e.target.closest && e.target.closest(".pdp-thumbs")) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now();
+  }, { passive: true });
+  shot.addEventListener("touchend", function(e){
+    if (tx == null) return;
+    var t0 = (e.changedTouches && e.changedTouches[0]) || null;
+    var dx = t0 ? t0.clientX - tx : 0, dy = t0 ? t0.clientY - ty : 0, dt = Date.now() - tt;
+    tx = null;
+    if (photos.length > 1 && Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900) {
+      swipeAt = Date.now();
+      pick((cur < 0 ? 0 : cur) + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+  main.addEventListener("click", function(){
+    if (Date.now() - swipeAt < 400) return;
+    var p = cur >= 0 ? photos[cur] : null;
+    if (p) openLightbox(p.f || p.t, alt);
+    else if (main.src) openLightbox(main.src, alt);
+  });
+  photos.forEach(function(p, i){
+    var b = el("button", "pdp-thumb");
+    b.type = "button";
+    b.setAttribute("aria-label", alt + " — " + (i + 1));
+    var im = el("img");
+    im.loading = "lazy";
+    im.decoding = "async";
+    im.alt = "";
+    im.onerror = function(){ im.onerror = null; im.src = p.f; };
+    im.src = p.t || p.f;
+    b.appendChild(im);
+    b.addEventListener("click", function(){ pick(i); });
+    strip.appendChild(b);
+    btns.push(b);
+  });
+  shot.appendChild(strip);
+  if (photos.length < 2) countEl.hidden = true;
+  pick(0);
+  GAL = {
+    pick: pick,
+    showSku: function(src, fb){
+      /* SKU 颜色图是主图的副本、不在下方缩略图条里，所以缩略图都不高亮；
+         大图若加载失败退回 400 缩略图，再不行回到封面。手机先用 400（fb）省流量。 */
+      cur = -1;
+      countEl.textContent = "";
+      var first = smallScreen() ? (fb || src) : src;
+      var alt2 = first === src ? fb : src;
+      main.onerror = function(){
+        main.onerror = null;
+        if (alt2 && main.src.indexOf(alt2) < 0) main.src = alt2;
+        else main.src = photos[0].t || photos[0].f;
+      };
+      main.src = first;
+      btns.forEach(function(b){ b.classList.remove("on"); });
+    }
+  };
+}
+
+var skusFor = null, detailsFor = null;
+
+function renderSkus(){
+  if (skusFor === PRODUCT.id) return;
+  skusFor = PRODUCT.id;
+  var box = document.getElementById("pdpSkus");
+  var skus = PRODUCT.skus || [];
+  box.innerHTML = "";
+  var keys = [];
+  skus.forEach(function(s){
+    Object.keys(s.spec || {}).forEach(function(k){ if (keys.indexOf(k) < 0) keys.push(k); });
+  });
+  if (!skus.length || !keys.length) { box.hidden = true; return; }
+
+  var picked = {};
+  var firstSpec = skus[0].spec || {};
+  keys.forEach(function(k){ picked[k] = firstSpec[k] != null ? String(firstSpec[k]) : null; });
+  var groups = {};
+
+  function valOf(s, k){
+    var sp = s.spec || {};
+    return sp[k] == null ? "" : String(sp[k]);
+  }
+  function matchSku(){
+    return skus.filter(function(s){
+      return keys.every(function(k){
+        return picked[k] == null || valOf(s, k) === picked[k];
+      });
+    })[0] || null;
+  }
+  function hasOption(k, val){
+    return skus.some(function(s){
+      if (valOf(s, k) !== val) return false;
+      return keys.every(function(k2){
+        return k2 === k || picked[k2] == null || valOf(s, k2) === picked[k2];
+      });
+    });
+  }
+  var codeLine = el("p", "sku-code");
+  /* 点规格（颜色/尺码）时把左边主图切到这条 SKU 绑的颜色图（2026-12-17 客户）。
+     先取整件规格都满足的那条；没绑图（t 为空）就保持主图不动。
+     t 是 400 缩略图，同目录下有同名大图 sku_XX.webp（发布时一起拷的），换后缀拿大图。 */
+  function showColorImage(){
+    var hit = matchSku();
+    if (!hit || !hit.t || !GAL) return;
+    var full = hit.t.replace(/_400\.webp$/i, ".webp");
+    GAL.showSku(full, hit.t);
+  }
+  function refresh(){
+    keys.forEach(function(k){
+      (groups[k] || []).forEach(function(o){
+        var on = picked[k] === o.val;
+        o.btn.classList.toggle("on", on);
+        o.btn.setAttribute("aria-pressed", on ? "true" : "false");
+        o.btn.disabled = !on && !hasOption(k, o.val);
+      });
+    });
+    var hit = matchSku();
+    codeLine.textContent = hit && hit.code ? t("skuCode", "Item no. ") + hit.code : "";
+    codeLine.hidden = !codeLine.textContent;
+  }
+
+  keys.forEach(function(k){
+    var grp = el("div", "sku-group");
+    grp.appendChild(el("p", "sku-hd", k));
+    var row = el("div", "sku-opts");
+    var seen = {};
+    groups[k] = [];
+    skus.forEach(function(s){
+      var v = valOf(s, k);
+      if (!v || seen[v]) return;
+      seen[v] = 1;
+      var b = el("button", "sku-pill", v);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picked[k] = v; refresh(); showColorImage(); });
+      row.appendChild(b);
+      groups[k].push({ val: v, btn: b });
+    });
+    grp.appendChild(row);
+    box.appendChild(grp);
+  });
+  box.appendChild(codeLine);
+  refresh();
+  box.hidden = false;
+}
+
+/* 详情页文本（英文尺码表等，2026-12-17 客户）：以 | 分列的多行文本排成带边框表格。
+   规则与工作台编辑页的预览一致；不是表格的文本返回 null，按原样换行显示。 */
+function parsePipeTable(txt){
+  var lines = String(txt || "").replace(/\r/g, "").split("\n");
+  var rows = [];
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i].trim();
+    if (!l) continue;
+    if (/^\|?[\s\-:|]+\|?$/.test(l)) continue;   /* Markdown 的 |---| 分隔行忽略 */
+    if (l.indexOf("|") < 0) return null;
+    var cells = l.replace(/^\|+|\|+$/g, "").split("|");
+    for (var j = 0; j < cells.length; j++) cells[j] = cells[j].trim();
+    rows.push(cells);
+  }
+  if (rows.length < 2 || rows[0].length < 2) return null;
+  var cols = rows[0].length;
+  for (var r = 0; r < rows.length; r++) {
+    rows[r] = rows[r].slice(0, cols);
+    while (rows[r].length < cols) rows[r].push("");
+  }
+  return rows;
+}
+
+function renderDetailText(box, txt){
+  box.textContent = "";
+  box.className = "detail-text";
+  if (!txt) return;
+  var rows = parsePipeTable(txt);
+  if (!rows) {
+    box.className = "detail-text plain";
+    box.textContent = txt;
+    return;
+  }
+  var wrap = el("div", "size-wrap");
+  var tb = document.createElement("table");
+  tb.className = "size-table";
+  var thead = document.createElement("thead");
+  var tbody = document.createElement("tbody");
+  rows.forEach(function(cells, ri){
+    var tr = document.createElement("tr");
+    cells.forEach(function(c){
+      var cell = document.createElement(ri === 0 ? "th" : "td");
+      cell.textContent = c;
+      tr.appendChild(cell);
+    });
+    (ri === 0 ? thead : tbody).appendChild(tr);
+  });
+  tb.appendChild(thead);
+  tb.appendChild(tbody);
+  wrap.appendChild(tb);
+  box.appendChild(wrap);
+}
+
+function renderDetails(){
+  if (detailsFor === PRODUCT.id) return;
+  detailsFor = PRODUCT.id;
+  var sec = document.getElementById("pdpDetails");
+  var grid = document.getElementById("detailGrid");
+  var list = PRODUCT.details || [];
+  var alt = PRODUCT.name[lang] || PRODUCT.name.en;
+  grid.innerHTML = "";
+  /* 详情页文本（英文尺码表等，2026-12-17 客户）：| 分列 → 带边框表格；其余文本原样换行 */
+  var txt = String(PRODUCT.detailText || "").trim();
+  var tbox = document.getElementById("detailText");
+  renderDetailText(tbox, txt);
+  tbox.hidden = !txt;
+  if (!list.length && !txt) { sec.hidden = true; return; }
+  list.forEach(function(src, i){
+    var b = el("button", "detail-shot");
+    b.type = "button";
+    b.setAttribute("aria-label", alt + " " + (i + 1));
+    var im = el("img");
+    im.loading = "lazy";
+    im.decoding = "async";
+    im.alt = alt + " " + (i + 1);
+    /* 2026-12-18：手机先用 400 缩略图（10–25KB）铺详情格，点开灯箱再看 800 原图 */
+    var th = (PRODUCT.detailThumbs || [])[i];
+    var small = (th && smallScreen()) ? th : src;
+    im.onerror = function(){ im.onerror = null; if (small !== src) im.src = src; };
+    im.src = small;
+    b.appendChild(im);
+    b.addEventListener("click", function(){ openLightbox(src, alt); });
+    grid.appendChild(b);
+  });
+  sec.hidden = false;
+}
+
+/* ---------- 季节促销（2026-12-17 客户：价格处加营销促销，要「现在最优惠、限时」的紧迫感） ----------
+   按欧美大节日的年度日期自动切换，不用人工维护：圣诞、平安夜/元旦跨年、情人节、复活节（按
+   复活节算法）、母亲节（英国用 Mothering Sunday，其它国家 5 月第二个周日）、父亲节、暑假、
+   万圣节、感恩节/黑五/网一，中间空档用「本周限时」兜底。
+   折扣只用于展示划线原价（原价 = 现价 / (1 - 折扣)）和折扣角标，不改目录里的实际价格。 */
+var PROMO_TIMER = null, CUR_PROMO = null;
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function atTime(d, h, mi){ var x = new Date(d.getTime()); x.setHours(h || 0, mi || 0, 0, 0); return x; }
+function nthWeekday(y, m, wd, n){          /* m 0-11, wd 0=周日；第 n 个周几 */
+  var d = new Date(y, m, 1);
+  var off = (wd - d.getDay() + 7) % 7;
+  return new Date(y, m, 1 + off + (n - 1) * 7);
+}
+function easterDate(y){                     /* Anonymous Gregorian computus */
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  var m = Math.floor((a + 11 * h + 22 * l) / 451);
+  var mo = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+  var da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo, da);
+}
+function promoCamps(y, country){
+  var out = [];
+  function add(id, icon, name, off, start, end, msg){
+    out.push({id:id, icon:icon, name:name, off:off, start:start, end:end, msg:msg});
+  }
+  var eas = easterDate(y);
+  var md = country === "GB" ? addDays(eas, -21) : nthWeekday(y, 4, 0, 2);  /* Mothering Sunday / 5月第2个周日 */
+  var fd = nthWeekday(y, 5, 0, 3);                                         /* 6月第3个周日 */
+  var thanks = nthWeekday(y, 10, 4, 4);                                    /* 11月第4个周四 */
+  add("xmas", "🎄", "Christmas Sale", 15, atTime(new Date(y, 11, 1), 0, 0),
+      atTime(new Date(y, 11, 25), 23, 59), "Order now so it arrives before Christmas");
+  add("newyear", "🎉", "New Year Sale", 15, atTime(new Date(y, 11, 26), 0, 0),
+      atTime(new Date(y + 1, 0, 10), 23, 59), "Start the year with a new piece");
+  add("winter", "❄️", "Winter Sale", 10, atTime(new Date(y, 0, 11), 0, 0),
+      atTime(new Date(y, 1, 6), 23, 59), "Cold-season favourites at a limited-time price");
+  add("valentine", "💝", "Valentine's Sale", 10, atTime(new Date(y, 1, 7), 0, 0),
+      atTime(new Date(y, 1, 14), 23, 59), "Gift-ready in time for 14 February");
+  add("spring", "🌸", "Spring Sale", 10, atTime(new Date(y, 1, 15), 0, 0),
+      atTime(addDays(eas, -3), 23, 59), "Fresh styles for the new season");
+  add("easter", "🐣", "Easter Sale", 12, atTime(addDays(eas, -2), 0, 0),
+      atTime(addDays(eas, 1), 23, 59), "Easter weekend only — don't miss it");
+  add("spring2", "✨", "Spring Refresh", 10, atTime(addDays(eas, 2), 0, 0),
+      atTime(addDays(md, -8), 23, 59), "Limited-time price before Mother's Day");
+  add("mother", "💐", "Mother's Day Sale", 12, atTime(addDays(md, -7), 0, 0),
+      atTime(md, 23, 59), "A gift she'll remember — order before the day");
+  add("father", "👔", "Father's Day Sale", 12, atTime(addDays(fd, -7), 0, 0),
+      atTime(fd, 23, 59), "A gift for Dad — order before the day");
+  add("summer", "☀️", "Summer Sale", 15, atTime(new Date(y, 6, 1), 0, 0),
+      atTime(new Date(y, 7, 20), 23, 59), "Sunny-season picks at the best price");
+  add("autumn", "🍂", "Autumn Sale", 10, atTime(new Date(y, 8, 15), 0, 0),
+      atTime(new Date(y, 9, 23), 23, 59), "Layering season is here");
+  add("halloween", "🎃", "Halloween Sale", 10, atTime(new Date(y, 9, 24), 0, 0),
+      atTime(new Date(y, 9, 31), 23, 59), "Spooky-season deal — ends 31 October");
+  add("blackfriday", "🛍️", "Black Friday Sale", 20, atTime(addDays(thanks, -3), 0, 0),
+      atTime(addDays(thanks, 4), 23, 59), "Biggest discounts of the year — Cyber Week");
+  return out;
+}
+function weeklyPromo(now){
+  var wd = (now.getDay() + 6) % 7;                       /* 0 = 周一 */
+  var start = atTime(addDays(now, -wd), 0, 0);
+  var end = atTime(addDays(start, 6), 23, 59);
+  return {id:"weekly", icon:"⏳", name:"Limited-Time Offer", off:10, start:start, end:end,
+          msg:"This week only — ends Sunday night"};
+}
+function activePromo(){
+  var now = new Date(), y = now.getFullYear(), all = [];
+  [y - 1, y, y + 1].forEach(function(yy){
+    promoCamps(yy, dest).forEach(function(c){ all.push(c); });
+  });
+  all.sort(function(a, b){ return a.start - b.start; });
+  var hit = null;
+  all.forEach(function(c){ if (now >= c.start && now <= c.end) hit = c; });
+  return hit || weeklyPromo(now);
+}
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function tickPromo(){
+  var box = document.getElementById("pPromo");
+  if (!box || box.hidden || !CUR_PROMO) return;
+  var left = Math.max(0, Math.floor((CUR_PROMO.end - Date.now()) / 1000));
+  if (left <= 0) {
+    if (PROMO_TIMER) { clearInterval(PROMO_TIMER); PROMO_TIMER = null; }
+    if (PRODUCT) renderProduct();
+    return;
+  }
+  var d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600);
+  var m = Math.floor((left % 3600) / 60), s = left % 60;
+  document.getElementById("promoCd").textContent = "Ends in " +
+    (d > 0 ? d + "d " : "") + pad2(h) + "h " + pad2(m) + "m " + pad2(s) + "s";
+}
+function renderPromo(p){
+  var box = document.getElementById("pPromo");
+  CUR_PROMO = p || null;
+  if (PROMO_TIMER) { clearInterval(PROMO_TIMER); PROMO_TIMER = null; }
+  if (!p) { box.hidden = true; return; }
+  box.hidden = false;
+  document.getElementById("promoIco").textContent = p.icon;
+  document.getElementById("promoName").textContent = p.name;
+  document.getElementById("promoOff").textContent = "Save " + p.off + "%";
+  document.getElementById("promoMsg").textContent = p.msg;
+  tickPromo();
+  PROMO_TIMER = setInterval(tickPromo, 1000);
+}
+function renderPrice(price, priceHi, p){
+  var node = document.getElementById("pPrice");
+  node.innerHTML = "";
+  if (price == null) { node.textContent = "—"; return; }
+  if (!p) { node.textContent = priceLabel(price, priceHi); return; }
+  var k = 1 - p.off / 100;
+  node.appendChild(el("span", "p-now", priceLabel(price, priceHi)));
+  node.appendChild(el("s", "p-was", priceLabel(price / k, priceHi != null ? priceHi / k : null)));
+  node.appendChild(el("span", "p-badge", "-" + p.off + "%"));
+}
+
+function renderProduct(){
+  if (galleryFor !== galleryKey()) { renderGallery(); galleryFor = galleryKey(); }
+  renderSkus();
+  renderDetails();
+  document.getElementById("pBrand").textContent = PRODUCT.brandName || "";
+  document.getElementById("pTitle").textContent = PRODUCT.name[lang] || PRODUCT.name.en;
+  document.getElementById("pSub").textContent = PRODUCT.meta[lang] || PRODUCT.meta.en || "";
+
+  var price = PRODUCT.price[dest];
+  var priceHi = (PRODUCT.priceHi || {})[dest];
+  var promo = activePromo();
+  renderPrice(price, priceHi, promo);
+  renderPromo(promo);
+  document.getElementById("pNote").textContent = price != null
+    ? t("priceNote", "Price includes shipping & duties to ") + cName(dest) : "";
+
+  var box = document.getElementById("delCountry");
+  box.innerHTML = "";
+  CATALOG.countries.forEach(function(cc){
+    var o = document.createElement("option");
+    o.value = cc; o.textContent = cName(cc);
+    if (cc === dest) o.selected = true;
+    box.appendChild(o);
+  });
+
+  var eta = PRODUCT.eta[dest];
+  if (eta) {
+    document.getElementById("delDays").textContent = eta[0] + "–" + eta[1];
+    document.getElementById("etaDates").textContent = t("etaPrefix", "Arrives approx. ") +
+      fmtDate(eta[0]) + " – " + fmtDate(eta[1]);
+  } else {
+    document.getElementById("delDays").textContent = "—";
+    document.getElementById("etaDates").textContent = "";
+  }
+
+  var spec = document.getElementById("spec");
+  spec.innerHTML = "";
+  function row(k, v){
+    spec.appendChild(el("dt", null, k));
+    spec.appendChild(el("dd", null, v));
+  }
+  row(t("kBrand", "Label"), PRODUCT.brandName || "—");
+  var sub = findCat(PRODUCT.cat);
+  if (sub) row(t("kType", "Product type"), catName(sub));
+  row(t("kRef", "Reference"), PRODUCT.ref || PRODUCT.id.toUpperCase());
+  /* 型号 / 搜索码（2026-12-19 客户）：Details 区显示「ID 140154」 */
+  if (PRODUCT.model) row(t("kId", "ID"), PRODUCT.model);
+
+  document.getElementById("shipBody").textContent = t("shipBody", "");
+
+  document.title = (PRODUCT.brandName ? PRODUCT.brandName + " — " : "") +
+    (PRODUCT.name[lang] || PRODUCT.name.en) + " | Nordbelle";
+  renderCrumbs();
+}
+
+function card(p){
+  var a = el("a", "pcard");
+  a.href = "product.html?id=" + encodeURIComponent(p.id);
+  var shot = el("div", "shot");
+  var ph = el("div", "ph");
+  if (p.img) {
+    var im = el("img");
+    im.src = p.img;
+    im.alt = p.name[lang] || p.name.en;
+    im.loading = "lazy";
+    im.decoding = "async";
+    im.onerror = function(){ im.remove(); ph.appendChild(el("span", null, (p.brandName || "N").charAt(0))); };
+    ph.appendChild(im);
+  } else {
+    ph.appendChild(el("span", null, (p.brandName || "N").charAt(0)));
+  }
+  shot.appendChild(ph); a.appendChild(shot);
+
+  var body = el("div", "body");
+  body.appendChild(el("div", "bname", p.brandName || ""));
+  body.appendChild(el("h3", null, p.name[lang] || p.name.en));
+  body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en || ""));
+  var foot = el("div", "foot");
+  var price = el("div", "price");
+  price.innerHTML = priceLabel(p.price[dest], (p.priceHi || {})[dest]) +
+    "<small>" + t("dutiesIncl", "duties included") + "</small>";
+  foot.appendChild(price);
+  foot.appendChild(el("span", "add", "View"));
+  body.appendChild(foot);
+  a.appendChild(body);
+  return a;
+}
+
+function renderRelated(){
+  var parent = parentOf(PRODUCT.cat);
+  var scope = {};
+  if (parent) {
+    scope[parent.slug] = 1;
+    parent.children.forEach(function(c){ scope[c.slug] = 1; });
+  }
+  var list = CATALOG.products.filter(function(p){
+    return p.id !== PRODUCT.id && scope[p.cat];
+  });
+  var box = document.getElementById("relCards");
+  box.innerHTML = "";
+  list.slice(0, 4).forEach(function(p){ box.appendChild(card(p)); });
+  document.getElementById("relSub").textContent = parent
+    ? catName(parent) + " · " + plural(list.length + 1, "item", "items")
+    : "";
+  document.getElementById("relatedSec").hidden = list.length === 0;
+}
+
+function buildDestSelect(){
+  var sel = document.getElementById("destSel");
+  sel.innerHTML = "";
+  CATALOG.countries.slice().sort(function(a, b){
+    return cName(a).localeCompare(cName(b));
+  }).forEach(function(cc){
+    var o = document.createElement("option");
+    o.value = cc; o.textContent = cName(cc);
+    if (cc === dest) o.selected = true;
+    sel.appendChild(o);
+  });
+  var ccy = document.getElementById("destCcy");
+  if (ccy) ccy.textContent = currency;
+}
+
+function applyCopy(){
+  document.documentElement.lang = "en";
+  document.querySelectorAll("[data-i18n]").forEach(function(node){
+    var val = t(node.dataset.i18n, baseline[node.dataset.i18n]);
+    if (val != null) node.innerHTML = val;
+  });
+  var qi = document.getElementById("qInput");
+  if (qi) qi.placeholder = t("searchPh", qi.placeholder);
+  if (CATALOG && PRODUCT) {
+    buildDestSelect();
+    renderRail();
+    renderProduct();
+    renderRelated();
+  }
+  refreshWA();
+}
+
+function refreshWA(){
+  if (!PRODUCT) return;
+  var name = PRODUCT.name[lang] || PRODUCT.name.en;
+  var ref = PRODUCT.ref || PRODUCT.id.toUpperCase();
+  var msg = "Hi! I'd like to ask about " + name + " (" + ref + ") shipped to " + cName(dest) + ".";
+  var link = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+  ["waHead","waMain","waMobile"].forEach(function(id){
+    var n = document.getElementById(id);
+    if (n) { n.setAttribute("href", link); n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener"); }
+  });
+}
+
+document.getElementById("destSel").addEventListener("change", function(e){
+  dest = e.target.value;
+  currency = ccyFor(dest);
+  if (window.NBGeo) window.NBGeo.remember(dest);
+  if (PRODUCT) { buildDestSelect(); renderProduct(); renderRelated(); refreshWA(); }
+});
+document.getElementById("delCountry").addEventListener("change", function(e){
+  dest = e.target.value;
+  currency = ccyFor(dest);
+  if (window.NBGeo) window.NBGeo.remember(dest);
+  document.getElementById("destSel").value = dest;
+  buildDestSelect();
+  renderProduct(); renderRelated(); refreshWA();
+});
+
+/* Destination country: ?dest= → remembered manual choice → IP country → DE.
+   Shared with index.html / category.html via assets/site.js (NBGeo). */
+function resolveDest(){
+  if (window.NBGeo) return window.NBGeo.resolve(CATALOG.countries, { timeoutMs: 1200 });
+  var q = new URLSearchParams(location.search);
+  var qd = (q.get("dest") || q.get("c") || "").toUpperCase();
+  if (qd && CATALOG.countries.indexOf(qd) >= 0) return Promise.resolve(qd);
+  if (CATALOG.countries.indexOf("DE") >= 0) return Promise.resolve("DE");
+  return Promise.resolve(CATALOG.countries[0] || "DE");
+}
+
+/* 2026-12-18：去掉 no-store（每次导航整份重下 400KB）+ IP 探测提前并行发起 */
+if (window.NBGeo && window.NBGeo.warm) window.NBGeo.warm(1200);
+fetch("data/catalog.json")
+  .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(function(data){
+    CATALOG = data;
+    if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery);
+    var q = new URLSearchParams(location.search);
+    var want = q.get("id");
+    PRODUCT = CATALOG.products.filter(function(p){ return p.id === want; })[0] || CATALOG.products[0];
+    return resolveDest().then(function(cc){
+      dest = CATALOG.countries.indexOf(cc) >= 0 ? cc : "DE";
+      currency = ccyFor(dest);
+
+      if (!PRODUCT) {
+        document.querySelector(".pdp").innerHTML =
+          '<div class="empty" style="grid-column:1/-1"><b>' + t("noProd", "Product not found") + '</b>' +
+          t("noProdS", "") + '</div>';
+        return;
+      }
+      applyCopy();
+    });
+  })
+  .catch(function(err){
+    document.querySelector(".pdp").innerHTML =
+      '<div class="empty" style="grid-column:1/-1"><b>Catalogue failed to load</b>' +
+      'data/catalog.json is missing. Run tools/export_catalog.py.</div>';
+    console.error(err);
+  });
+</script>
+</body>
+</html>

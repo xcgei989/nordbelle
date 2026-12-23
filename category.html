@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — Nordbelle</title>
+<meta name="description" content="Browse by product type, then by brand. Prices are calculated per destination country with shipping and duties included.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<div class="util">
+  <div class="wrap">
+    <span class="util-msg"><b data-i18n="utilB">Duties included</b><span data-i18n="topbar">Prices include shipping &amp; duties · Delivery from 10 days</span></span>
+    <label class="udest">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+      <select id="destSel" aria-label="Deliver to"></select>
+      <span class="ccy" id="destCcy">EUR</span>
+    </label>
+  </div>
+</div>
+
+<header class="site-head" id="siteHead">
+  <div class="wrap mast">
+    <a class="logo" href="index.html"><i>N</i>Nordbelle</a>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="qInput" type="search" placeholder="Search pieces, labels or product types…" aria-label="Search">
+    </form>
+    <div class="head-actions">
+      <a class="btn btn-soft btn-sm" id="waHead" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+        <span data-i18n="headWa">WhatsApp</span>
+      </a>
+      <a class="btn btn-blue btn-sm browse-head" href="index.html" data-i18n="headHome">Home</a>
+    </div>
+  </div>
+  <nav class="rail" aria-label="Categories"><div class="wrap" id="catRail"></div></nav>
+</header>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol id="crumbs">
+      <li><a href="index.html" data-i18n="crumbHome">Home</a></li>
+      <li>/</li>
+      <li><span data-i18n="nav.all">Shop all</span></li>
+    </ol>
+  </nav>
+</div>
+
+<main class="listing">
+  <div class="wrap">
+    <div class="listing-head">
+      <div>
+        <h1 id="listTitle">Shop all</h1>
+        <p id="listSub">Browse by product type, then narrow by brand.</p>
+      </div>
+      <label class="sort">
+        <span data-i18n="sortLabel">Sort</span>
+        <select id="sortSel">
+          <option value="new" data-i18n="sortNew">Newest</option>
+          <option value="low" data-i18n="sortLow">Price: low to high</option>
+          <option value="high" data-i18n="sortHigh">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+
+    <button class="f-toggle" id="fToggle" type="button" aria-expanded="false" aria-controls="filters">
+      <span data-i18n="fTitle">Filters</span><i aria-hidden="true"></i>
+    </button>
+
+    <div class="lay">
+      <aside class="filters" id="filters" aria-label="Filters">
+        <div class="fgroup">
+          <h4 data-i18n="fCat">Product type</h4>
+          <div id="catTree"></div>
+        </div>
+        <div class="fgroup">
+          <h4 data-i18n="fBrand">Brand</h4>
+          <div id="brandList" class="brandlist"></div>
+        </div>
+        <div class="fgroup">
+          <h4 data-i18n="fPrice">Price</h4>
+          <div id="priceList"></div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="grid-head">
+          <span id="countNote">—</span>
+          <span id="destNote">Prices for Germany · change country above</span>
+        </div>
+        <div class="list-cards" id="cards"></div>
+        <div class="empty" id="empty" hidden>
+          <b>Nothing here yet</b>
+          <span>Try another product type or clear the brand filter.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="bottom" style="margin-top:0;border-top:0;padding:22px 0 24px">
+      <span>© 2026 Nordbelle</span>
+      <span class="lang" data-i18n="footNote">Presentation site · no online payment</span>
+    </div>
+  </div>
+</footer>
+
+<div class="mbar">
+  <a class="btn btn-soft" href="index.html" data-i18n="headHome">Home</a>
+  <a class="btn btn-blue" id="waMobile" href="#">
+    <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2z"/></svg>
+    <span data-i18n="ctaWa">Chat on WhatsApp</span>
+  </a>
+</div>
+
+<script src="assets/site.js"></script>
+<script>
+var WA_NUMBER = "447743059068";
+var CNAME = {};
+
+var DICT = { en:{
+  utilB:"Duties included",
+  topbar:"Prices include shipping &amp; duties · Delivery from 10 days",
+  headWa:"WhatsApp", headHome:"Home", ctaWa:"Chat on WhatsApp",
+  searchPh:"Search pieces, labels or product types…",
+  crumbHome:"Home", "nav.all":"Shop all",
+  listSub:"Browse by product type, then narrow by brand.",
+  sortLabel:"Sort", sortNew:"Newest first", sortLow:"Price: low to high", sortHigh:"Price: high to low",
+  fTitle:"Filters", fCat:"Product type", fBrand:"Brand", fPrice:"Price",
+  pbAll:"All prices", pb1:"Under €100", pb2:"€100 – €500", pb3:"Over €500",
+  destNote:"Prices for Germany · change country above",
+  tierLuxury:"Luxury", tierPremium:"Premium", tierSport:"Sport", tierOther:"Other",
+  items:"items", brandsN:"brands",
+  emptyT:"Nothing here yet", emptyS:"Pick another product type or clear the brand filter.",
+  soonT:"This range lands soon", soonS:"Nothing is live here yet. The first drop will show up in this spot.",
+  soonSub:"First drop coming soon.", filteredSub:"No matches for the filters you picked.",
+  searchSub:"No pieces match your search.", queryLabel:"Search",
+  clearSearch:"Clear search", clearBrands:"Clear brand filter",
+  footNote:"Presentation site · no online payment"
+}};
+
+var lang = "en", currency = "EUR", dest = "DE";
+var CATALOG = null;
+var state = { cat:null, brands:[], price:0, sort:"new", q:"" };
+var baseline = {};
+
+var CCY_BY_COUNTRY = { US:"USD", GB:"GBP" };
+function ccyFor(cc){ return CCY_BY_COUNTRY[cc] || "EUR"; }
+
+function t(key, fallback){
+  var d = DICT.en || {};
+  return d[key] != null ? d[key] : (fallback != null ? fallback : key);
+}
+function money(v){
+  var dec = currency === "EUR" ? 0 : 2;
+  return new Intl.NumberFormat("en-IE",
+    { style:"currency", currency:currency, minimumFractionDigits:dec, maximumFractionDigits:dec }).format(v);
+}
+function priceLabel(lo, hi){
+  if (lo == null) return "—";
+  if (hi == null || hi === lo) return money(lo);
+  return money(lo) + " – " + money(hi);
+}
+function fmtDate(days){
+  /* Business-day ETA: skip Sat/Sun + China public holidays (see assets/site.js). */
+  if (window.NBDelivery) return window.NBDelivery.fmtDate(days);
+  var d = new Date(); d.setDate(d.getDate() + days);
+  return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short" }).format(d);
+}
+function el(tag, cls, txt){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+}
+function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+function catName(c){ return c.name.en || c.name; }
+function cName(cc){ return (CNAME[cc] || {}).en || cc; }
+
+function scopeSlugs(slug){
+  if (!slug) return null;
+  var top = CATALOG.tree.find(function(x){ return x.slug === slug; });
+  if (top) return [slug].concat(top.children.map(function(c){ return c.slug; }));
+  return [slug];
+}
+function topCount(top){
+  if (top.n != null) return top.n;
+  return scopeSlugs(top.slug).reduce(function(s, slug){ return s + (CATALOG.counts[slug] || 0); }, 0);
+}
+function totalCount(){
+  return (CATALOG.products || []).length;
+}
+
+/* ---------------- state & URL ---------------- */
+function readURL(){
+  var q = new URLSearchParams(location.search);
+  state.cat = q.get("cat") || null;
+  state.brands = (q.get("brand") || "").split(",").filter(Boolean);
+  state.price = parseInt(q.get("price") || "0", 10) || 0;
+  state.sort = q.get("sort") || "new";
+  state.q = (q.get("q") || "").trim();
+}
+function writeURL(){
+  var p = new URLSearchParams();
+  if (state.cat) p.set("cat", state.cat);
+  if (state.brands.length) p.set("brand", state.brands.join(","));
+  if (state.price) p.set("price", String(state.price));
+  if (state.sort !== "new") p.set("sort", state.sort);
+  if (state.q) p.set("q", state.q);
+  var s = p.toString();
+  history.replaceState(null, "", s ? "?" + s : location.pathname);
+}
+
+/* ---------------- navigation & crumbs ---------------- */
+function renderRail(){
+  var rail = document.getElementById("catRail");
+  rail.innerHTML = "";
+  var allSlug = !state.cat;
+  var all = el("a", allSlug ? "on" : null);
+  all.href = "category.html";
+  all.innerHTML = t("nav.all", "Shop all") + " <b>" + totalCount() + "</b>";
+  rail.appendChild(all);
+  CATALOG.tree.forEach(function(top){
+    var sub = top.children.some(function(c){ return c.slug === state.cat; });
+    var active = state.cat === top.slug || sub;
+    var a = el("a", active ? "on" : null);
+    a.href = "category.html?cat=" + encodeURIComponent(top.slug);
+    a.innerHTML = catName(top) + " <b>" + topCount(top) + "</b>";
+    rail.appendChild(a);
+  });
+}
+
+function renderCrumbs(){
+  var ol = document.getElementById("crumbs");
+  ol.innerHTML = "";
+  var home = el("li"); var ha = el("a", null, t("crumbHome", "Home"));
+  ha.href = "index.html"; home.appendChild(ha); ol.appendChild(home);
+
+  ol.appendChild(el("li", null, "/"));
+  var allLi = el("li"); var allA = el("a", null, t("nav.all", "Shop all"));
+  allA.href = "category.html";
+  allLi.appendChild(allA); ol.appendChild(allLi);
+
+  if (!state.cat) return;
+  var top = CATALOG.tree.find(function(x){ return x.slug === state.cat; });
+  if (top) {
+    ol.appendChild(el("li", null, "/"));
+    var li = el("li"); li.appendChild(el("span", null, catName(top)));
+    ol.appendChild(li);
+    return;
+  }
+  var parent = CATALOG.tree.find(function(x){
+    return x.children.some(function(c){ return c.slug === state.cat; });
+  });
+  if (!parent) return;
+  var child = parent.children.find(function(c){ return c.slug === state.cat; });
+  ol.appendChild(el("li", null, "/"));
+  var pli = el("li"); var pa = el("a", null, catName(parent));
+  pa.href = "category.html?cat=" + encodeURIComponent(parent.slug);
+  pli.appendChild(pa); ol.appendChild(pli);
+  ol.appendChild(el("li", null, "/"));
+  var cli = el("li"); cli.appendChild(el("span", null, catName(child)));
+  ol.appendChild(cli);
+}
+
+/* ---------------- filters ---------------- */
+function renderCatTree(){
+  var box = document.getElementById("catTree");
+  box.innerHTML = "";
+
+  var allLab = el("label");
+  var allIn = document.createElement("input");
+  allIn.type = "radio"; allIn.name = "cat"; allIn.checked = !state.cat;
+  allIn.addEventListener("change", function(){ state.cat = null; state.brands = []; state.q = ""; sync(); });
+  allLab.appendChild(allIn);
+  allLab.appendChild(el("span", null, t("nav.all", "Shop all")));
+  box.appendChild(allLab);
+
+  CATALOG.tree.forEach(function(top){
+    var total = topCount(top);
+    var lab = el("label");
+    var inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "cat"; inp.checked = state.cat === top.slug;
+    inp.addEventListener("change", function(){
+      state.cat = top.slug; state.brands = []; state.q = ""; sync();
+    });
+    lab.appendChild(inp);
+    lab.appendChild(el("span", null, catName(top)));
+    lab.appendChild(el("span", "n", String(total)));
+    box.appendChild(lab);
+
+    var sub = el("div", "sub");
+    top.children.forEach(function(c){
+      var n = CATALOG.counts[c.slug] || 0;
+      if (!n) return;
+      var cl = el("label");
+      var ci = document.createElement("input");
+      ci.type = "radio"; ci.name = "cat"; ci.checked = state.cat === c.slug;
+      ci.addEventListener("change", function(){
+        state.cat = c.slug; state.brands = []; state.q = ""; sync();
+      });
+      cl.appendChild(ci);
+      cl.appendChild(el("span", null, catName(c)));
+      cl.appendChild(el("span", "n", String(n)));
+      sub.appendChild(cl);
+    });
+    if (sub.children.length) box.appendChild(sub);
+  });
+}
+
+function brandsForScope(){
+  /* 品牌和数量直接从商品清单里数（2026-12-18 客户：鞋类页 CHANEL 显示 52、NIKE 28，
+     实际只有 26 / 14）。原因：brand_by_cat 里既有父类聚合又有子类明细，旧代码按
+     scopeSlugs 把两者都加了一遍 → 数量翻倍；Shop all 更是把整张表全加一遍。
+     按当前范围筛商品来数，数量永远和右侧商品卡一致。 */
+  var slugs = scopeSlugs(state.cat);
+  var bucket = {};
+  CATALOG.products.forEach(function(p){
+    if (!p.brand) return;
+    if (slugs && slugs.indexOf(p.cat) < 0) return;
+    if (bucket[p.brand]) bucket[p.brand].n += 1;
+    else bucket[p.brand] = { slug:p.brand, name:p.brandName || p.brand, n:1 };
+  });
+  return Object.keys(bucket).map(function(k){ return bucket[k]; })
+    .sort(function(a,b){
+      return String(a.name).localeCompare(String(b.name), "en", { sensitivity: "base" }) ||
+             (a.slug < b.slug ? -1 : 1);
+    });
+}
+
+function renderBrands(){
+  var box = document.getElementById("brandList");
+  box.innerHTML = "";
+  var list = brandsForScope();
+  box.parentNode.style.display = list.length ? "" : "none";
+  if (!list.length) return;
+
+  /* 纯 A→Z 排序，不再按 Luxury / Sport / Premium 分段
+     （2026-12-18 客户：分组把列表切得乱七八糟，按首字母排就行）。 */
+  list.forEach(function(b){
+    var lab = el("label");
+    var inp = document.createElement("input");
+    inp.type = "checkbox"; inp.checked = state.brands.indexOf(b.slug) >= 0;
+    inp.addEventListener("change", function(){
+      var i = state.brands.indexOf(b.slug);
+      if (inp.checked && i < 0) state.brands.push(b.slug);
+      if (!inp.checked && i >= 0) state.brands.splice(i, 1);
+      sync();
+    });
+    lab.appendChild(inp);
+    lab.appendChild(el("span", null, b.name));
+    lab.appendChild(el("span", "n", String(b.n)));
+    box.appendChild(lab);
+  });
+
+  if (state.brands.length) {
+    var clear = el("button", "clear", t("clearBrands", "Clear brand filter"));
+    clear.type = "button";
+    clear.addEventListener("click", function(){ state.brands = []; sync(); });
+    box.appendChild(clear);
+  }
+}
+
+function renderPrice(){
+  var box = document.getElementById("priceList");
+  box.innerHTML = "";
+  var bands = [
+    [0, t("pbAll", "All prices")],
+    [1, t("pb1", "Under €100")],
+    [2, t("pb2", "€100 – €500")],
+    [3, t("pb3", "Over €500")]
+  ];
+  bands.forEach(function(pair){
+    var lab = el("label");
+    var inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "price"; inp.checked = state.price === pair[0];
+    inp.addEventListener("change", function(){ state.price = pair[0]; sync(); });
+    lab.appendChild(inp);
+    lab.appendChild(el("span", null, pair[1]));
+    box.appendChild(lab);
+  });
+}
+
+/* ---------------- products ---------------- */
+function inPriceBand(p){
+  if (!state.price) return true;
+  var v = p.price[dest];
+  if (v == null) return false;
+  if (state.price === 1) return v < 100;
+  if (state.price === 2) return v >= 100 && v <= 500;
+  return v > 500;
+}
+function isScopeEmpty(){
+  var slugs = scopeSlugs(state.cat);
+  return !CATALOG.products.some(function(p){
+    return !slugs || slugs.indexOf(p.cat) >= 0;
+  });
+}
+function matchesQuery(p, q){
+  if (!q) return true;
+  /* 搜索关键词统一转小写再比（2026-12-17 客户搜 NIKE 0 条：hay 是小写、q 原样大写，
+     indexOf 永远找不到）。多个词用空格分开，每个词都要命中。 */
+  q = String(q).trim().toLowerCase();
+  if (!q) return true;
+  var hay = [
+    (p.name && (p.name.en || "")), (p.name && (p.name.de || "")),
+    (p.meta && (p.meta.en || "")), p.brandName || "", p.brand || "", p.ref || "", p.model || ""
+  ].join(" ").toLowerCase();
+  var sub = null;
+  CATALOG.tree.forEach(function(top){
+    if (top.slug === p.cat) sub = top;
+    top.children.forEach(function(c){ if (c.slug === p.cat) { sub = top; hay += " " + catName(c) + " " + catName(top); } });
+  });
+  hay = hay.toLowerCase();
+  if (sub) hay += " " + catName(sub).toLowerCase();
+  return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+}
+function visibleProducts(){
+  var slugs = scopeSlugs(state.cat);
+  var out = CATALOG.products.filter(function(p){
+    if (slugs && slugs.indexOf(p.cat) < 0) return false;
+    if (state.brands.length && state.brands.indexOf(p.brand) < 0) return false;
+    if (!matchesQuery(p, state.q)) return false;
+    return inPriceBand(p);
+  });
+  if (state.sort === "low")  out.sort(function(a,b){ return (a.price[dest]||0) - (b.price[dest]||0); });
+  if (state.sort === "high") out.sort(function(a,b){ return (b.price[dest]||0) - (a.price[dest]||0); });
+  return out;
+}
+
+function card(p, idx){
+  var a = el("a", "pcard reveal");
+  a.href = "product.html?id=" + encodeURIComponent(p.id);
+
+  var shot = el("div", "shot");
+  var ph = el("div", "ph");
+  if (idx === 0 && state.sort === "new" && !state.q) ph.appendChild(el("span", "flag blue", "New"));
+  if (p.img) {
+    var im = document.createElement("img");
+    im.src = p.img; im.alt = p.name[lang] || p.name.en; im.loading = "lazy";
+    im.onerror = function(){ im.remove(); ph.appendChild(el("span", null, (p.brandName || "N").charAt(0))); };
+    ph.appendChild(im);
+  } else {
+    ph.appendChild(el("span", null, (p.brandName || "N").replace(/[^A-Za-z]/g, "").slice(0, 1) || "N"));
+  }
+  shot.appendChild(ph);
+  a.appendChild(shot);
+
+  var body = el("div", "body");
+  body.appendChild(el("div", "bname", p.brandName || ""));
+  body.appendChild(el("h3", null, p.name[lang] || p.name.en));
+  body.appendChild(el("p", "meta", p.meta[lang] || p.meta.en || ""));
+
+  var eta = (p.eta || {})[dest];
+  if (eta) {
+    body.appendChild(el("p", "eta", "Arrives approx. " + fmtDate(eta[0]) + " – " + fmtDate(eta[1])));
+  }
+  var foot = el("div", "foot");
+  var price = el("div", "price");
+  price.innerHTML = priceLabel(p.price[dest], (p.priceHi || {})[dest]) +
+    "<small>" + t("dutiesIncl", "duties included") + "</small>";
+  foot.appendChild(price);
+  foot.appendChild(el("span", "add", "View"));
+  body.appendChild(foot);
+  a.appendChild(body);
+  return a;
+}
+
+function renderGrid(){
+  var box = document.getElementById("cards");
+  var items = visibleProducts();
+  box.innerHTML = "";
+  items.forEach(function(p, i){ box.appendChild(card(p, i)); });
+
+  var scopeEmpty = isScopeEmpty();
+  var emp = document.getElementById("empty");
+  emp.hidden = items.length > 0;
+  if (!items.length) {
+    var searching = !!state.q;
+    emp.querySelector("b").textContent = scopeEmpty
+      ? t("soonT", "This range lands soon")
+      : (searching ? t("searchSub", "No pieces match your search.") : t("emptyT", "Nothing here yet"));
+    emp.querySelector("span").textContent = scopeEmpty
+      ? t("soonS", "Nothing is live here yet. The first drop will show up in this spot.")
+      : (searching ? t("clearSearch", "Clear search") + " · " + t("emptyS", "Pick another product type or clear the brand filter.")
+                   : t("emptyS", "Pick another product type or clear the brand filter."));
+  }
+
+  var head = document.getElementById("listTitle");
+  var sub = document.getElementById("listSub");
+  if (!state.cat && !state.q) {
+    head.textContent = t("nav.all", "Shop all");
+    sub.textContent = t("listSub", "Browse by product type, then narrow by brand.");
+  } else if (!state.cat && state.q) {
+    head.textContent = t("queryLabel", "Search") + " · “" + state.q + "”";
+    sub.textContent = items.length
+      ? plural(items.length, "item", "items") + " matching your search."
+      : t("searchSub", "No pieces match your search.");
+  } else {
+    var top = CATALOG.tree.find(function(x){ return x.slug === state.cat; });
+    var child = null, parent = null;
+    if (!top) {
+      parent = CATALOG.tree.find(function(x){
+        return x.children.some(function(c){ return c.slug === state.cat; });
+      });
+      child = parent ? parent.children.find(function(c){ return c.slug === state.cat; }) : null;
+    }
+    var node = top || child;
+    head.textContent = node ? catName(node) : t("nav.all", "Shop all");
+    var seen = {}, nb = 0;
+    items.forEach(function(p){ if (!seen[p.brand]) { seen[p.brand] = 1; nb++; } });
+    sub.textContent = scopeEmpty
+      ? t("soonSub", "First drop coming soon.")
+      : (!items.length
+        ? (state.q ? t("searchSub", "No pieces match your search.") : t("filteredSub", "No matches for the filters you picked."))
+        : plural(items.length, "item", "items") + " from " + plural(nb, "brand", "brands") +
+          (state.q ? " matching “" + state.q + "”." : ". Prices include shipping and duties."));
+  }
+
+  document.getElementById("countNote").innerHTML =
+    "<b>" + items.length + "</b> " + (items.length === 1 ? "item" : "items");
+  document.getElementById("destNote").textContent =
+    "Prices for " + cName(dest) + " · change country above";
+
+  if (window.NBUI) window.NBUI.scan();
+}
+
+/* ---------------- sync ---------------- */
+function sync(){
+  writeURL();
+  renderRail();
+  renderCrumbs();
+  renderCatTree();
+  renderBrands();
+  renderPrice();
+  renderGrid();
+  document.getElementById("sortSel").value = state.sort;
+  var qi = document.getElementById("qInput");
+  if (qi && qi.value !== state.q) qi.value = state.q;
+  applyCopy();
+}
+
+function applyCopy(){
+  document.documentElement.lang = "en";
+  document.querySelectorAll("[data-i18n]").forEach(function(node){
+    if (node.dataset.i18nBase == null) node.dataset.i18nBase = node.innerHTML;
+    var val = t(node.dataset.i18n, node.dataset.i18nBase);
+    if (val != null) node.innerHTML = val;
+  });
+  var qi = document.getElementById("qInput");
+  if (qi) qi.placeholder = t("searchPh", qi.placeholder);
+}
+
+/* ---------------- init ---------------- */
+function buildDestSelect(){
+  var sel = document.getElementById("destSel");
+  sel.innerHTML = "";
+  CATALOG.countries.forEach(function(cc){
+    var o = document.createElement("option");
+    o.value = cc;
+    o.textContent = cName(cc);
+    if (cc === dest) o.selected = true;
+    sel.appendChild(o);
+  });
+  var ccy = document.getElementById("destCcy");
+  if (ccy) ccy.textContent = currency;
+}
+
+function waLink(){
+  var msg = "Hi! I'm interested in a product on your site.";
+  return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+}
+
+/* Destination country: ?dest= → remembered manual choice → IP country → DE.
+   Shared with index.html / product.html via assets/site.js (NBGeo). */
+function resolveDest(){
+  if (window.NBGeo) return window.NBGeo.resolve(CATALOG.countries, { timeoutMs: 1200 });
+  var q = new URLSearchParams(location.search);
+  var qd = (q.get("dest") || q.get("c") || "").toUpperCase();
+  if (qd && CATALOG.countries.indexOf(qd) >= 0) return Promise.resolve(qd);
+  if (CATALOG.countries.indexOf("DE") >= 0) return Promise.resolve("DE");
+  return Promise.resolve(CATALOG.countries[0] || "DE");
+}
+
+window.NBSetQuery = function(q){
+  state.q = (q || "").trim();
+  sync();
+  if (window.NBUI) window.NBUI.scan();
+};
+
+/* 2026-12-18：去掉 no-store（每次导航都整份重下 400KB）+ IP 探测提前并行发起 */
+if (window.NBGeo && window.NBGeo.warm) window.NBGeo.warm(1200);
+fetch("data/catalog.json").then(function(r){
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}).then(function(data){
+  CATALOG = data;
+  if (window.NBDelivery && data.delivery) window.NBDelivery.setCalendar(data.delivery);
+  CNAME = data.cname || {};
+  readURL();
+  return resolveDest().then(function(cc){
+    dest = CATALOG.countries.indexOf(cc) >= 0 ? cc : (CATALOG.countries[0] || "DE");
+    currency = ccyFor(dest);
+    buildDestSelect();
+    document.getElementById("qInput").value = state.q;
+
+    var wa = waLink();
+    ["waHead","waMobile"].forEach(function(id){
+      var n = document.getElementById(id);
+      if (n) { n.href = wa; n.target = "_blank"; n.rel = "noopener"; }
+    });
+
+    document.getElementById("destSel").addEventListener("change", function(e){
+      dest = e.target.value;
+      currency = ccyFor(dest);
+      if (window.NBGeo) window.NBGeo.remember(dest);
+      buildDestSelect();
+      sync();
+    });
+    document.getElementById("sortSel").addEventListener("change", function(e){
+      state.sort = e.target.value; sync();
+    });
+
+    sync();
+  });
+}).catch(function(err){
+  document.getElementById("cards").innerHTML =
+    '<div class="empty" style="grid-column:1/-1"><b>Catalogue failed to load</b>' + err.message + '</div>';
+});
+</script>
+</body>
+</html>
