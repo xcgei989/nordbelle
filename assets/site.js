@@ -269,3 +269,52 @@
     scan(); bindFilterToggle();
   }
 })();
+
+/* ---------------- 访客统计（2026-12-23） ----------------
+   把「哪个国家、什么时候来、停留多久、看了哪个商品」报给展示站的
+   /api/e（Cloudflare Pages 函数 → D1 数据库）；工作台总览大屏读 /api/stats。
+   · sendBeacon 不阻塞页面；本地预览（localhost）不发，免得控制台刷 404。
+   · 进页面发一次（时间/国家/商品靠这次），停留时长每 15 秒和离开页面时再补报，
+     同一个 vid 由后端 upsert（MAX），重复、乱序都不怕。 */
+(function(){
+  try {
+    if (location.protocol !== "https:" && location.protocol !== "http:") return;
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || "")) return;
+    if (!navigator.sendBeacon) return;
+    var EP = "/api/e";
+    function rnd(n){ return Math.random().toString(36).slice(2, 2 + n); }
+    var sid = "";
+    try {
+      sid = sessionStorage.getItem("nb_sid") || "";
+      if (!sid) { sid = rnd(10); sessionStorage.setItem("nb_sid", sid); }
+    } catch (e) { sid = rnd(10); }
+    var vid = rnd(8) + Date.now().toString(36);
+    var pid = "";
+    try { pid = new URLSearchParams(location.search).get("id") || ""; } catch (e) {}
+    var w = window.innerWidth || 1024;
+    var dev = w < 640 ? "mobile" : (w < 1024 ? "tablet" : "desktop");
+    var loc = String(navigator.language || "").slice(0, 16);
+    var active = 0, t0 = (document.visibilityState === "hidden") ? 0 : Date.now();
+    function elapsed(){
+      if (t0) { var n = Date.now(); active += n - t0; t0 = n; }
+      return Math.min(active, 4 * 3600 * 1000);
+    }
+    function send(){
+      var payload = {
+        vid: vid, sid: sid, path: location.pathname, pid: pid,
+        ref: document.referrer || "", device: dev, locale: loc,
+        dwell_ms: Math.round(elapsed())
+      };
+      try {
+        navigator.sendBeacon(EP, new Blob([JSON.stringify(payload)], { type: "application/json" }));
+      } catch (e) {}
+    }
+    send();
+    setInterval(function(){ if (document.visibilityState !== "hidden") send(); }, 15000);
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "hidden") { send(); t0 = 0; }
+      else { t0 = Date.now(); }
+    });
+    window.addEventListener("pagehide", send);
+  } catch (e) {}
+})();
