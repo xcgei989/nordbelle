@@ -285,9 +285,18 @@
     function rnd(n){ return Math.random().toString(36).slice(2, 2 + n); }
     var sid = "";
     try {
-      sid = sessionStorage.getItem("nb_sid") || "";
-      if (!sid) { sid = rnd(10); sessionStorage.setItem("nb_sid", sid); }
-    } catch (e) { sid = rnd(10); }
+      /* 2026-12-24 客户：同一浏览器刷新 / 切页 / 新开标签都算同一位访客。
+         以前 sid 存在 sessionStorage，刷新算新记录、换标签/重开浏览器又变新访客，
+         实时访问和今日访客全是重复的。现在固定存在 localStorage 的 nb_visitor，
+         一个浏览器一个访客号；localStorage 不可用才退回 sessionStorage。 */
+      sid = localStorage.getItem("nb_visitor") || "";
+      if (!sid) { sid = rnd(10) + Date.now().toString(36); localStorage.setItem("nb_visitor", sid); }
+    } catch (e) {
+      try {
+        sid = sessionStorage.getItem("nb_sid") || "";
+        if (!sid) { sid = rnd(10); sessionStorage.setItem("nb_sid", sid); }
+      } catch (e2) { sid = rnd(10); }
+    }
     var vid = rnd(8) + Date.now().toString(36);
     var pid = "";
     try { pid = new URLSearchParams(location.search).get("id") || ""; } catch (e) {}
