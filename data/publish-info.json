@@ -1,10 +1,10 @@
 {
- "generated_at": "2027-01-01 04:43 UTC",
+ "generated_at": "2027-01-01 04:45 UTC",
  "app": "nordbelle",
- "products": 1816,
- "images": 27268,
+ "products": 1818,
+ "images": 27297,
  "files": 12,
- "bytes": 11325484,
+ "bytes": 11336132,
  "forced": false,
  "rates": "EUR:0.14282450:boc_buy|GBP:0.11883259:boc_buy|USD:0.15027877:boc_buy|buf:0.3|fee:0.05",
  "storage": "r2"
